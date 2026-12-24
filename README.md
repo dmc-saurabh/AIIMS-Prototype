@@ -1,1 +1,87 @@
-<!-- this is the prototype of AIIMS project -->
+# AIIMS Rishikesh research portal: clickable prototype
+
+Module 1, Student Thesis Management, and Module 2, Faculty Research (R-MID). Static HTML, CSS and JavaScript only, so it runs on GitHub Pages or by opening `index.html` through any static server. All data is sample data kept in the browser (localStorage).
+
+| Path | What it is |
+|---|---|
+| `index.html` | Landing page with links to both apps |
+| `student/` | Student portal (registration, submission, review answers, reports, final thesis, certificate) |
+| `admin/` | Staff console for both modules (switch between them in the sidebar) |
+| `verify/?c=R4PX-7KQM` | Public certificate verification for project and thesis certificates |
+| `student/#verify/K7Q2-M9XD` | Thesis certificate verification inside the student portal |
+
+Both apps use the same storage key, so a step taken in one shows up in the other (open them in two tabs).
+
+## Demo logins
+
+Staff: password `admin123`, one-time code `246810`.
+
+| Role | Email |
+|---|---|
+| Research Cell Administrator | researchcell@aiims.example |
+| RRB Administrator | rrb@aiims.example |
+| Dean Research (read only) | dean.research@aiims.example |
+| Head of Department (own department) | hod.medicine@aiims.example |
+| Faculty: guide and PI (Dr. Meera Nair) | guide@aiims.example |
+| Co-investigator | coi@aiims.example |
+| Faculty Review Committee member (chair) | frc@aiims.example |
+| Finance and grants officer | finance@aiims.example |
+| Research support desk | support@aiims.example |
+| Committee Reviewer (Committee B) | reviewer@aiims.example |
+| IEC Coordinator | iec@aiims.example |
+| System Administrator | sysadmin@aiims.example |
+
+Every committee member and guide also has a login, for example `priya.sethi@aiims.example`.
+
+Student: `student@hospital.example` / `thesis123`. Password reset code `112233`.
+
+## Staff console features
+
+- Role-based access with **dynamic roles**: create, duplicate and delete roles; set permissions per area and action (view, create, edit, verify, review, approve, export, archive, administer), data scope (all, department, assigned students, assigned committee) and two-step sign-in.
+- Users and access: create, edit, deactivate, reset password and two-step, "view as" another user. Student accounts.
+- Full workflow: committee assignment (single and bulk), conflict-of-interest declarations, version-linked checklists, comments and decisions, presentation scheduling and outcome, revised protocol check with countdown and extensions, RRB and IEC approvals, guide approval of progress reports, hard-copy receipt with countdown, IEC approval of completion, certificate with QR code, revoke and archive.
+- Reviewer identities hidden from anyone without the "see reviewer identities" permission.
+- Master data: departments, faculty, Committees A/B/C (and more), checklist, email templates with live preview, Dean's list, venues and comment sections.
+- Bulk Excel import (Dean's list, faculty, staff users) with column mapping, validation report, duplicate detection, error report and history.
+- Emails outbox, one-way messages, reminder engine (reviewer days 4, 6, 7; student idle 15 days; hard-copy alerts; reports; presentations).
+- Dashboards with drill-down, action queue, reports, audit log, Excel and PDF export, backup and restore.
+
+"Demo only" boxes on a thesis record move the student's own steps forward, so every record can reach the certificate from the staff console alone.
+
+## Module 2: Faculty Research (R-MID)
+
+- Project register with the permanent ID `AIIMS-R/RES/YYYY/####`, filters by department, stage, RAG, type, agency, category and date, Excel and PDF export.
+- Guided submission: project details, the five digital forms (Research Project Submission Form, Investigator Agreement, Undertaking by Faculty, Undertaking for PI, MS Permission Performa) with required-field checks and PDF export, versioned documents with a PDF viewer.
+- Faculty Review Committee: member assignment (project team excluded), conflict of interest first, version-linked checklist and comments, decisions (approve, revise, presentation), presentation scheduling and outcome, revised versions with the PI's response.
+- Twelve-stage lifecycle with entry and exit dates, the person responsible, decisions, delay reasons and "not applicable" stages. Stage names, planned days and optional stages are set in R-MID master data.
+- Monitoring: system RAG status with its basis (milestones, ethics expiry, quarterly updates, UC/SE, recruitment lag, inactivity, open interventions) next to the PI-reported status; thresholds are configurable. Amber and Red interventions with owner, reason, corrective action, due date, escalation and closure note.
+- Action-required queue with project ID, PI, department, issue, priority, responsible person, due date, current action and status.
+- Milestones with delay days, reasons, corrective actions, history and verification. Quarterly updates: PI submits, HOD verifies, Research Cell validates or returns.
+- Ethics approvals, renewals and amendments (IEC and IAEC), CTRI or PROSPERO registration, recruitment and data-collection progress.
+- Funding: sanction with budget heads and instalments, releases, expenditure and commitments by head, unspent and yet-to-be-released amounts, utilisation, UC/SE submission and acceptance.
+- Publications (journal, status, DOI, indexing) and IPR (patents, designs, innovation) with verification. Research support desk.
+- Closure: PI request, HOD verification, Research Cell closure and a completion certificate with a QR code checked on `verify/`.
+- Research dashboard that adapts to the role and scope (Director/Dean, Research Cell, HOD, PI, committee), research reports and the quarterly institutional report (PDF).
+- R-MID data migration: upload, column mapping, validation, trial run (nothing saved), final migration, reconciliation report and sign-off.
+- Reminders for quarterly updates, ethics renewals, UC/SE, overdue milestones and pending HOD verifications go through the same reminder engine as Module 1.
+
+"Prototype demo" boxes on a project act for the PI, HOD or committee members, so every project can be taken to closure from the staff console.
+
+## Deploy on GitHub Pages
+
+Push to GitHub, then Settings → Pages → deploy from the `main` branch, root folder. `.nojekyll` is included.
+
+## Code layout
+
+```
+assets/css/admin.css        theme and components
+assets/js/core.js           helpers, state, permissions, export
+assets/js/data.js           sample data, default roles and users
+assets/js/workflow.js       every workflow transition, action queue, reminders
+assets/js/ui.js             shell, router, sign-in with MFA, modals, tables, search
+assets/js/pages/*.js        one file per area of the console (Module 1 and shared pages)
+assets/js/m2/data2.js       Module 2 master data, forms, roles and sample projects
+assets/js/m2/engine2.js     lifecycle, RAG rules, action queue, funding, transitions, reminders
+assets/js/m2/pages-*.js     Module 2 pages (projects, working lists, dashboard, reports, migration)
+verify/index.html           public certificate verification
+```

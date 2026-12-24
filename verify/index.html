@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify a certificate · AIIMS Rishikesh Research Cell</title>
+<meta name="description" content="Check that a thesis or research project completion certificate from AIIMS Rishikesh is genuine. Prototype with sample data.">
+<link rel="icon" href="../assets/img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<style>
+  body{background:var(--ivory,#f6f4ef)}
+  .vwrap{max-width:720px;margin:0 auto;padding:40px 18px 60px;display:grid;gap:18px}
+  .vhead{display:flex;gap:14px;align-items:center}
+  .vhead img{width:56px;height:56px;border-radius:50%}
+  .vhead b{font:600 19px 'Source Serif 4',serif;display:block}
+  .vres{display:flex;gap:14px;align-items:flex-start}
+  .vres .big{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:24px;font-weight:700}
+  .vres.ok .big{background:var(--ok-bg);color:var(--ok)}.vres.bad .big{background:var(--bad-bg);color:var(--bad)}
+  .vform{display:flex;gap:8px;flex-wrap:wrap}.vform input{flex:1 1 200px;text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em}
+</style>
+</head>
+<body>
+<main class="vwrap">
+  <div class="vhead"><img src="../assets/img/logo.jpg" alt=""><div><b>All India Institute of Medical Sciences, Rishikesh</b><span class="sm mut">Research Cell · certificate verification</span></div></div>
+  <section class="card"><div class="card-b stack">
+    <p style="margin:0">Enter the 8-character code printed under the QR code, or scan the QR code on the certificate.</p>
+    <form class="vform" id="vf" novalidate><input class="in" id="code" name="c" maxlength="9" placeholder="XXXX-XXXX" aria-label="Verification code" autocomplete="off"><button class="btn">Verify</button></form>
+    <p class="xs mut" style="margin:0">Sample codes: <button class="link xs" data-c="R4PX-7KQM">R4PX-7KQM</button> (research project) · <button class="link xs" data-c="K7Q2-M9XD">K7Q2-M9XD</button> (student thesis)</p>
+  </div></section>
+  <div id="out" aria-live="polite"></div>
+  <p class="xs mut" style="text-align:center">Prototype with sample data. Records are read from this browser’s copy of the demo data. <a href="../">Home</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+<script src="../assets/js/core.js" defer></script>
+<script src="../assets/js/data.js" defer></script>
+<script src="../assets/js/workflow.js" defer></script>
+<script src="../assets/js/m2/data2.js" defer></script>
+<script src="../assets/js/m2/engine2.js" defer></script>
+<script>
+addEventListener('DOMContentLoaded', function () {
+  const A = window.A, esc = A.esc;
+  A.me = () => null;
+  A.load();
+  const row = (k, v) => v ? `<dt>${esc(k)}</dt><dd>${v}</dd>` : '';
+  function check(raw) {
+    const c = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(.{4})(.{4})$/, '$1-$2');
+    const out = document.getElementById('out');
+    if (!c) { out.innerHTML = ''; return; }
+    document.getElementById('code').value = c;
+    const p = (A.S.rp || []).find(x => x.cert?.code === c), t = A.S.th.find(x => x.cert?.code === c), rv = A.S.th.find(x => (x.revoked || []).some(r => r.code === c));
+    let h;
+    if (p) h = `<div class="vres ok"><span class="big">✓</span><div class="stack" style="gap:6px"><h2 class="serif" style="margin:0">Genuine research project completion certificate</h2><dl class="dl">${row('Certificate no.', esc(p.cert.no))}${row('Issued', A.fmt(p.cert.d))}${row('Project ID', `<span class="mono">${esc(p.id)}</span>`)}${row('Title', esc(p.title))}${row('Principal investigator', esc(p.pi))}${row('Co-investigators', esc(p.cois.map(x => x.n).join(', ')))}${row('Department', esc(p.dept))}${row('Funding', esc(p.ag))}${row('Verified publications', p.pubs.filter(o => o.ver && o.status === 'Published').map(o => `${esc(o.t)}<br><span class="mut sm">${esc(o.j)}${o.doi ? ' · DOI ' + esc(o.doi) : ''}</span>`).join('<br>'))}</dl></div></div>`;
+    else if (t) h = `<div class="vres ok"><span class="big">✓</span><div class="stack" style="gap:6px"><h2 class="serif" style="margin:0">Genuine thesis completion certificate</h2><dl class="dl">${row('Certificate no.', esc(t.cert.no))}${row('Issued', A.fmt(t.cert.d))}${row('Student', esc(t.name))}${row('Course', esc(t.course))}${row('Department', esc(t.dept))}${row('Thesis', esc(t.title))}</dl><a class="btn ghost sm" href="../student/#verify/${encodeURIComponent(c)}" style="justify-self:start">Open in the student portal</a></div></div>`;
+    else if (rv) h = `<div class="vres bad"><span class="big">!</span><div><h2 class="serif" style="margin:0 0 6px">This certificate was revoked</h2><p class="sm" style="margin:0">Contact the Research Cell, AIIMS Rishikesh.</p></div></div>`;
+    else h = `<div class="vres bad"><span class="big">✗</span><div><h2 class="serif" style="margin:0 0 6px">No certificate found for ${esc(c)}</h2><p class="sm" style="margin:0">Check the code and try again. If you scanned a QR code, the certificate may not be genuine.</p></div></div>`;
+    out.innerHTML = `<section class="card"><div class="card-b">${h}</div></section>`;
+    document.title = (p || t ? 'Valid certificate' : 'Certificate not found') + ' · AIIMS Rishikesh';
+  }
+  document.getElementById('vf').addEventListener('submit', e => { e.preventDefault(); const c = document.getElementById('code').value; history.replaceState(null, '', '?c=' + encodeURIComponent(c.trim().toUpperCase())); check(c); });
+  document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { history.replaceState(null, '', '?c=' + b.dataset.c); check(b.dataset.c); });
+  check(new URLSearchParams(location.search).get('c') || location.hash.slice(1));
+});
+</script>
+</body>
+</html>

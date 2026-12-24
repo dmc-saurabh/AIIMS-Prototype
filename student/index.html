@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student thesis portal</title>
+<meta name="claude:search" content="Clickable prototype of a hospital PG thesis management system (Module 1). Students register with an enrolment number, submit a protocol and presentation, go through confidential committee review, presentation, revisions, RRB and IEC approval, progress reports, final submission with hard-copy receipt and a QR-verified completion certificate. Guide, reviewer and administrator logins with dashboards, master data, bulk import, email templates, reminders and an audit log.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071719);--soft:light-dark(#e6f4f2,#0f282b);--ink:light-dark(#0c2427,#e6f2f1);--mut:light-dark(#4a6265,#a3bbbc);--line:light-dark(#c3dad8,#28474a);--teal:light-dark(#00636a,#5fd0c8);--on:light-dark(#fff,#04191b);--band:light-dark(#00585f,#003c42);--hot:light-dark(#c8321f,#ff8a76);--hotbg:light-dark(#ffe6e1,#40201b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Hind,"Noto Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-kerning:normal}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}h1{font-size:clamp(22px,2.6vw,28px);line-height:1.2;font-weight:600;letter-spacing:-.005em;text-wrap:balance}h2{font-size:18px;line-height:1.35;font-weight:600}h3{font-size:15.5px;font-weight:600}
+ul,ol{list-style:none}a{color:var(--teal)}[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid var(--teal);border-radius:8px;background:var(--teal);color:var(--on);font-weight:500;text-decoration:none}
+.btn.alt{background:none;color:var(--teal)}.btn:hover{filter:brightness(1.1)}
+.btn.sm{padding:4px 12px;font-size:14px;min-height:38px}
+.mut{color:var(--mut)}.sm{font-size:14px}.err{color:var(--hot);font-size:14px;font-weight:500}
+.f{display:grid;gap:4px;align-content:start}.f label,.f .lb{font-weight:500}
+.f input:not([type=checkbox]):not([type=radio]),.f select,.f textarea{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--mut);border-radius:8px;background:var(--bg)}
+.f textarea{min-height:104px;resize:vertical}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:100%}
+#login .art{background:#bfe3df;overflow:hidden;position:relative}
+#login .art svg{position:absolute;inset:0;width:100%;height:100%}
+#lf{align-self:center;justify-self:center;width:min(420px,100%);padding:32px 20px;display:grid;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;line-height:1.2}
+.logo svg{flex:none;width:36px;height:36px}
+.pw{position:relative}.pw input{padding-right:76px!important}.pw button{position:absolute;right:4px;top:1px;height:44px;padding:0 12px;border:0;background:none;color:var(--teal);font-weight:600}
+.demo{background:var(--soft);border-radius:8px;padding:14px 16px;display:grid;gap:8px;justify-items:start}
+.dl2{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
+.link{border:0;background:none;color:var(--teal);font-weight:600;text-decoration:underline;padding:0;min-height:40px;text-align:start}
+@media(max-width:700px){#login{grid-template-columns:minmax(0,1fr);grid-template-rows:28vh auto}#lf{align-self:start}}
+</style>
+<main id="login" hidden>
+  <div class="art">
+    <svg viewBox="0 0 700 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Hospital corridor with a coloured floor line leading to a pair of doors under a sign for synopsis, ethics and viva">
+      <path fill="#e9f6f4" d="M0 0h700L450 210H250z"/>
+      <path fill="#f8fdfc" d="M310 60h80l-12 60h-56zM326 150h48l-6 34h-36z"/>
+      <path fill="#a6d5d0" d="M0 0l250 210v260L0 800z"/><path fill="#cfebe8" d="M700 0L450 210v260l250 330z"/>
+      <path fill="#7dbcb7" d="M0 520l250-130v16L0 556z"/><path fill="#93ccc7" d="M700 520L450 390v16l250 150z"/>
+      <path fill="#dcefed" d="M0 800l250-330h200l250 330z"/>
+      <path fill="#d9efec" d="M250 210h200v260H250z"/>
+      <path fill="#00636a" d="M272 262h156v208H272z"/><path fill="#0b7d84" d="M280 270h67v200h-67zM353 270h67v200h-67z"/>
+      <path fill="#bdf0ea" d="M296 292h36v66h-36zM368 292h36v66h-36z"/><path fill="#e7fbf8" d="M296 330l36-38h-20l-16 17zM368 330l36-38h-20l-16 17z"/>
+      <path fill="#cfe9e6" d="M336 372h7v40h-7zM357 372h7v40h-7z"/>
+      <path fill="#ff6b57" d="M338 470h24c4 60-70 90-60 160 8 60 60 90 70 170H180c10-90 40-130 70-190 34-64 84-80 88-140z"/>
+      <path fill="#e2513e" d="M338 470h7c-4 62-60 84-88 146-28 60-54 100-58 184h-19c10-90 40-130 70-190 34-64 84-80 88-140z"/>
+      <path fill="#0b4a50" d="M214 0h5v92h-5zM481 0h5v92h-5z"/>
+      <rect x="150" y="90" width="400" height="112" rx="8" fill="#00474d"/>
+      <g fill="#fff" font-family="Hind,sans-serif" font-weight="600" font-size="25"><text x="214" y="130">Protocol</text><text x="214" y="180">Committee</text><text x="424" y="130">IEC</text><text x="424" y="180">Thesis</text></g>
+      <path d="M194 122h-24m9-9l-9 9 9 9M180 184v-24m-9 9l9-9 9 9M384 122h24m-9-9l9 9-9 9M396 184v-24m-9 9l9-9 9 9" fill="none" stroke="#ff8a76" stroke-width="5"/>
+      <path fill="#00585f" d="M56 330l74 36v170l-74 52z"/><path fill="#f8fdfc" d="M64 350l58 26v150l-58 40z"/><path d="M72 392l42 14M72 422l42 9M72 452l42 4M72 482l30-1" stroke="#7dbcb7" stroke-width="6"/><path fill="#ff6b57" d="M80 332l28 13v18l-28-13z"/>
+      <g><path fill="#5aa39e" d="M536 640l130 62-10 14-132-58z" opacity=".5"/><path fill="#00636a" d="M530 540l116 30v18l-116-24z"/><path fill="#0b7d84" d="M530 470l116 18v72l-116-24z"/><path stroke="#00474d" stroke-width="8" d="M536 560v82M640 584v104"/></g>
+    </svg>
+  </div>
+  <form id="lf" novalidate></form>
+</main>
+
+<style>
+#app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100%}
+#side{background:var(--soft);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+#side .logo{padding:0 8px 14px}#side h3{font-size:13px;color:var(--mut);padding:14px 10px 4px;font-weight:500}
+#side a{display:flex;align-items:center;gap:10px;min-height:38px;padding:5px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.2}
+#side a:hover{background:var(--bg)}#side a[aria-current]{background:var(--teal);color:var(--on);font-weight:600}
+.n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;border:2px solid currentColor;line-height:1}
+.n.done{background:var(--teal);color:var(--on);border-color:var(--teal)}a[aria-current] .n.done{background:var(--on);color:var(--teal)}
+.n.now{background:#ff6b57;border-color:#ff6b57;color:#2b0700}.n.locked{opacity:.6}
+#top{display:flex;align-items:center;gap:10px;padding:10px clamp(16px,3vw,36px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:15;background:var(--bg)}
+#top .who{margin-inline-start:auto;text-align:end;line-height:1.25;font-size:14px}
+.ib{position:relative;min-width:44px;height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);display:grid;place-items:center;padding:0 10px;color:var(--ink);text-decoration:none}
+.ib b{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;border-radius:11px;background:#ff6b57;color:#2b0700;font-size:13px;line-height:22px;padding:0 5px;text-align:center}
+#menu{display:none}.wrap{padding:clamp(20px,3vw,36px) clamp(16px,3vw,36px);max-width:1240px}
+@media(max-width:900px){#app{grid-template-columns:minmax(0,1fr)}#menu{display:grid}#side{position:fixed;z-index:20;inset:0 auto 0 0;width:min(300px,86vw);transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s;box-shadow:0 0 0 100vmax transparent}#side.on{transform:none;visibility:visible;box-shadow:0 0 0 100vmax rgb(0 20 22/.55)}}
+.band{background:var(--band);color:#fff;padding:clamp(22px,3vw,36px) clamp(16px,3vw,36px)}
+.band .in{max-width:1168px}.next{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between;margin-bottom:26px}
+.next>div{flex:1 1 320px;display:grid;gap:8px}.band .btn{background:#fff;color:#00474d;border-color:#fff}
+.tip{position:relative}.tip::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translate(-50%,4px);background:#0c2427;color:#fff;font-size:13px;font-weight:500;line-height:1.3;padding:5px 10px;border-radius:6px;white-space:nowrap;box-shadow:0 4px 14px rgb(0 0 0/.25);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}.tip:hover::after,.tip:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));row-gap:26px}
+.route li{grid-row:var(--r);grid-column:var(--c);position:relative}
+.route a{display:grid;justify-items:center;gap:5px;color:#fff;text-decoration:none;text-align:center;font-size:13.5px;line-height:1.25;font-weight:500;position:relative;z-index:1;padding-bottom:4px}
+.route i{font-style:normal;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--band);border:4px solid #5b9a9e;color:#d5ebea}
+.route .done i{background:#fff;border-color:#fff;color:#00585f}.route .now i{background:#ff6b57;border-color:#fff;color:#2b0700}
+.route small{font-size:12px;font-weight:400;color:#d5ebea}
+.route li::before{content:"";position:absolute;top:15px;height:8px;background:#3d8085;left:50%;width:100%}
+.route li:nth-child(n+6)::before{left:-50%}.route li:nth-child(10)::before{display:none}
+.route li:nth-child(5)::before{width:8px;left:calc(50% - 4px);height:calc(100% + 26px)}
+.route li:nth-child(5) a{background:linear-gradient(var(--band),var(--band)) 0 38px no-repeat}
+.route li.done::before{background:#ff6b57}
+@media(max-width:560px){.route{grid-template-columns:minmax(0,1fr);row-gap:8px}.route li{grid-row:auto;grid-column:1}.route a{grid-template-columns:42px minmax(0,1fr) auto;justify-items:start;align-items:center;text-align:start;gap:12px;padding:0}.route li:nth-child(5) a{background:none}.route li::before,.route li:nth-child(n)::before{left:16px;width:10px;top:21px;height:calc(100% + 8px)}}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);margin-bottom:28px;gap:16px;padding-bottom:22px}
+.figs b{display:block;font-size:22px;line-height:1.2;font-weight:500;letter-spacing:-.01em;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px 40px;align-items:start}
+@media(max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stk{display:grid;gap:18px}.stk.lg{gap:30px}.rows>li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.rows>li>div:first-child{flex:1 1 200px}.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:6px}
+.chip{display:inline-block;font-size:13.5px;font-weight:600;padding:1px 10px;border-radius:6px;background:var(--soft);white-space:nowrap}
+.chip.done{background:var(--teal);color:var(--on)}.chip.revise,.chip.open{background:var(--hotbg);color:var(--hot)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.grid .w{grid-column:1/-1}@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+.file{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1.5px dashed var(--mut);border-radius:8px;padding:10px 12px;position:relative}.file input{position:absolute;opacity:0;width:1px!important;min-height:0!important;height:1px;padding:0!important}.file:focus-within{outline:3px solid var(--hot)}.file span{overflow-wrap:anywhere}
+.ck{display:flex;gap:10px;align-items:flex-start;min-height:40px;padding-top:6px}.ck input{flex:none;width:22px;height:22px;accent-color:var(--teal)}.ck label{font-weight:400}
+.note{background:var(--hotbg);border-radius:8px;padding:14px 16px;display:grid;gap:6px}.info{background:var(--soft);border-radius:8px;padding:14px 16px;display:grid;gap:6px}
+.rev{border:2px dashed var(--teal);border-radius:8px;padding:14px 16px;display:grid;gap:10px}
+.act{border:2px solid var(--teal);border-radius:10px;padding:16px 18px}
+dl{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:0 18px}dt,dd{padding:9px 0;border-top:1px solid var(--line)}dt{color:var(--mut)}dd{white-space:pre-line;overflow-wrap:anywhere}@media(max-width:560px){dl{grid-template-columns:minmax(0,1fr)}dd{border:0;padding-top:0}dt{padding-bottom:0}}
+.bar{height:14px;border-radius:4px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs [aria-pressed=true]{background:var(--teal);color:var(--on)}
+.cert{border:10px solid var(--teal);padding:clamp(20px,5vw,44px);text-align:center;display:grid;gap:12px;justify-items:center;background:var(--bg)}.cert h2{font-size:clamp(22px,3.4vw,30px)}
+.certft{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}.qr{background:#fff;padding:6px;border-radius:6px;line-height:0}.qr svg{width:118px;height:118px}.qrph{width:118px;height:118px;display:grid;place-items:center;border:1px dashed var(--mut)}
+dialog{width:min(560px,calc(100vw - 32px));max-height:88vh;border:0;border-radius:12px;padding:24px;background:var(--bg);color:var(--ink)}dialog.wide{width:min(860px,calc(100vw - 32px))}dialog::backdrop{background:rgb(0 20 22/.6)}
+#toast{position:fixed;z-index:40;left:50%;bottom:24px;transform:translateX(-50%);background:#06292c;color:#fff;border-radius:8px;padding:12px 18px;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 0 0 1px #5b9a9e}#toast:empty{display:none}
+.tbl-w{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl th,.tbl td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}.tbl th{font-size:13.5px;font-weight:600;color:var(--mut);background:var(--soft);white-space:nowrap}.tbl tr:last-child td{border-bottom:0}.tbl a{font-weight:600}.tbl .bad{color:var(--hot)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.tile{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);text-align:left;display:grid;gap:2px;line-height:1.25;transition:border-color .15s,background .15s}.tile b{font-size:26px;font-weight:600}.tile:hover{border-color:var(--teal)}.tile[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal);background:var(--soft)}
+.filt{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.filt .f{flex:1 1 170px}
+.pdf{background:#525659;padding:16px;border-radius:8px;display:grid;gap:14px;max-height:58vh;overflow:auto}
+.pg{background:#fff;color:#1a1a1a;padding:28px 32px;min-height:430px;box-shadow:0 2px 8px rgb(0 0 0/.4);font-size:13px;display:grid;align-content:start;gap:10px}.pg.sl{min-height:0;aspect-ratio:16/9;align-content:center}.pg h4{font-size:17px;margin:0;line-height:1.3}.pg .ln{height:8px;background:#e3e3e3;border-radius:2px}.pg .ft{margin-top:auto;color:#777;font-size:11px}
+.tl li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:7px 0}.tl i{width:14px;height:14px;border-radius:50%;margin-top:5px;border:2px solid var(--mut)}.tl .ok i{background:var(--teal);border-color:var(--teal)}
+.cmt{border-left:3px solid var(--teal);padding:4px 0 4px 12px;display:grid;gap:2px}.vtag{font-size:13.5px;font-weight:500;color:var(--mut)}
+.mailb{white-space:pre-wrap;font:inherit;background:var(--soft);padding:14px;border-radius:8px;margin:10px 0 0}
+.okbox{border:2px solid var(--teal);border-radius:10px;padding:18px 20px}
+#pubv .pv{max-width:780px;margin:0 auto;padding:32px 20px 60px;display:grid;gap:22px}
+#printarea{display:none}
+@media print{html.printing body>*:not(#printarea){display:none!important}html.printing #printarea{display:block}html.printing .cert{border-color:#00636a}}
+</style>
+<main id="pubv" hidden></main>
+<div id="app" hidden>
+  <nav id="side" aria-label="Main"></nav>
+  <div>
+    <header id="top"><button class="ib" id="menu" aria-label="Open menu"><svg width="20" height="16" stroke="currentColor" stroke-width="2.5"><path d="M0 2h20M0 8h20M0 14h20"/></svg></button><a class="ib" id="bell" href="#inbox" aria-label="Notifications"></a><div class="who" id="who"></div><button class="ib" id="out">Sign out</button></header>
+    <main id="view" tabindex="-1" style="outline:0"></main>
+  </div>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<div id="printarea"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),KEY='thesis-proto-3';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0'),toIso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return toIso(d)};
+const loc=s=>{const[a,b,c]=s.slice(0,10).split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=loc(s);d.setDate(d.getDate()+n);return toIso(d)};
+const stamp=()=>new Date().toISOString();
+const ts=(n,h=10,m=0)=>{const d=new Date();d.setDate(d.getDate()+n);d.setHours(h,m,0,0);return d.toISOString()};
+const dOf=s=>s?(s.length>10?toIso(new Date(s)):s):'';
+const fmt=s=>s?loc(dOf(s)).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+const fmtT=s=>{const d=new Date(s);return fmt(toIso(d))+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})};
+const until=s=>Math.round((loc(dOf(s))-loc(day(0)))/864e5);
+const dueTxt=s=>{const n=until(s);return n<0?`${-n} days overdue`:n===0?'due today':`due in ${n} day${n===1?'':'s'}`};
+const YR=new Date().getFullYear();
+const LOGO='<svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="8" fill="#00636a"/><path fill="#fff" d="M15 8h6v7h7v6h-7v7h-6v-7H8v-6h7z"/></svg>';
+
+/* ---------- Workflow ---------- */
+const STEPS=[
+{id:'reg',name:'Registration',by:'Academic section',act:'Register with your enrolment number',help:['Your enrolment number is checked against the Dean’s list.','Your thesis ID is made at registration and stays the same until the end.']},
+{id:'sub',name:'Thesis submission',by:'Academic section',act:'Submit your thesis protocol',help:['Upload the protocol as Word or PDF and the presentation as PowerPoint or PDF.','Your guide gets an email as soon as you submit.','Every upload is kept as a new version. Word and PowerPoint files also get a PDF copy for the built-in viewer.']},
+{id:'rev',name:'Committee review',by:'Thesis committee',act:'Answer the committee comments',help:['Reviewers stay anonymous to you.','You cannot message a reviewer. Answer every comment in your next version.','Each comment is linked to the version it was made on.']},
+{id:'pres',name:'Presentation',by:'Thesis committee',act:'Present your protocol',help:['Plan a 10 minute talk and leave time for questions.','The outcome and final comments are recorded on the day.']},
+{id:'fin',name:'Revised protocol',by:'Academic section',act:'Upload the revised protocol',help:['Make every change listed in the final comments.','The countdown is set by the Academic section.']},
+{id:'rrb',name:'RRB approval',by:'Research Review Board',act:'Wait for RRB approval',help:['The Academic section forwards your approved protocol.','You get an email when the approval is recorded.']},
+{id:'iec',name:'IEC approval',by:'Institutional Ethics Committee',act:'Wait for IEC approval',help:['No participant can be enrolled before IEC approval.','The approval number goes on your certificate.']},
+{id:'prog',name:'Progress reports',by:'Guide',act:'Submit your progress report',help:['One report every six months.','Your guide reviews each report.']},
+{id:'hard',name:'Final submission',by:'Academic section',act:'Submit the final thesis',help:['Submit the final thesis online first.','Then hand in the bound hard copies before the deadline.']},
+{id:'cert',name:'Completion certificate',by:'Academic section',act:'Collect your certificate',help:['Final submission, IEC approval and the certificate are recorded as separate events.','Anyone can check the certificate on the public verification page.']}];
+const LAB={locked:'Locked',open:'Your turn',review:'In review',revise:'Changes needed',wait:'With the office',done:'Complete',draft:'Not started'};
+const ROLE={student:'Student',guide:'Guide',reviewer:'Reviewer',admin:'Administrator'};
+const KIND={protocol:'Thesis protocol',ppt:'Presentation',final:'Final thesis'};
+const SECS=['General','Title','Background','Objectives','Methods','Sample size','Ethics','References'];
+const TPL=[
+['welcome','Account created (to student)','Your thesis account is ready','Dear {{student}},\n\nYour account is active. Your thesis ID is {{id}}. Start by submitting your protocol.\n\nAcademic section'],
+['submitted','Protocol submitted (to guide and office)','{{student}} submitted a thesis protocol','Dear {{name}},\n\n{{student}} has submitted the protocol "{{title}}" ({{id}}), version {{v}}.\n\nAcademic section'],
+['assigned','Protocol assigned (to reviewers)','New protocol for Committee {{committee}}','Dear {{name}},\n\nProtocol {{id}} is ready for your review. Please declare any conflict of interest before you open it.\n\nAcademic section'],
+['comments','Committee comments (to student)','Committee comments on your protocol','Dear {{student}},\n\nThe committee has reviewed version {{v}} of your protocol {{id}}. Please read the comments and upload a revised version.\n\nAcademic section'],
+['resubmitted','Revised version (to reviewers)','Revised protocol {{id}}, version {{v}}','Dear {{name}},\n\nA revised version of protocol {{id}} is ready for your review.\n\nAcademic section'],
+['remRev','Reviewer reminder','Reminder: review pending for {{days}} days','Dear {{name}},\n\nProtocol {{id}}, version {{v}}, has waited {{days}} days for your review.\n\nAcademic section'],
+['remStu','Student reminder','Reminder: no change on your thesis for {{days}} days','Dear {{student}},\n\nThere has been no change on your thesis {{id}} for {{days}} days. Your next step is: {{step}}.\n\nAcademic section'],
+['pres','Presentation scheduled','Presentation on {{date}}','Dear {{name}},\n\nThe presentation of protocol {{id}} is on {{date}} in {{venue}}.\n\nAcademic section'],
+['outcome','Presentation outcome','Presentation outcome: {{out}}','Dear {{name}},\n\nOutcome of the presentation of {{id}}: {{out}}.\nFinal comments: {{fc}}\n\nAcademic section'],
+['approval','Approval recorded','{{what}} recorded for {{id}}','Dear {{name}},\n\n{{what}} has been recorded for {{id}}. Reference {{no}}, dated {{date}}.\n\nAcademic section'],
+['report','Progress report','Progress report {{n}}: {{what}}','Dear {{name}},\n\nProgress report {{n}} for {{id}}: {{what}}.\n\nAcademic section'],
+['hard','Hard-copy alert','Hard copies due by {{date}}','Dear {{name}},\n\nPlease hand in the hard copies of thesis {{id}} at the Academic section by {{date}}.\n\nAcademic section'],
+['hardRecv','Hard copies received','Hard copies received for {{id}}','Dear {{student}},\n\nThe Academic section received {{copies}} hard copies of your thesis on {{date}}.\n\nAcademic section'],
+['cert','Certificate issued','Your completion certificate is ready','Dear {{student}},\n\nYour thesis completion certificate {{no}} has been issued. It can be verified online with code {{code}}.\n\nAcademic section'],
+['status','Status update','Update on thesis {{id}}','Dear {{name}},\n\n{{msg}}\n\nAcademic section']].map(([k,n,subj,body])=>({k,n,subj,body}));
+
+/* ---------- Sample data ---------- */
+const ROWS=[
+['PG2025-0142','Dr. Ananya Rao','General Medicine','Dr. Meera Nair','Dr. Sameer Khan','B',2,'review','Early lactate clearance as a predictor of 28-day mortality in adults with sepsis',40],
+['PG2025-0118','Dr. Karan Malhotra','General Medicine','Dr. Meera Nair','','A',7,'review','Prevalence of vitamin B12 deficiency in adults on long-term metformin',330],
+['PG2025-0127','Dr. Fatima Sheikh','Paediatrics','Dr. Kavita Joshi','','',1,'review','Kangaroo mother care and weight gain in preterm infants',5],
+['PG2025-0133','Dr. Nikhil Bansal','General Surgery','Dr. Rohan Das','','C',2,'revise','Negative pressure wound therapy versus standard dressing in diabetic foot ulcers',20],
+['PG2025-0151','Dr. Ishita Kulkarni','Obstetrics and Gynaecology','Dr. Leela Menon','','A',3,'review','Serum uric acid as a marker of severity in pre-eclampsia',50],
+['PG2025-0109','Dr. Arvind Nair','Community Medicine','Dr. Arjun Mehta','','C',4,'open','Tobacco use among adolescents in rural schools of the district',60],
+['PG2025-0162','Dr. Pooja Reddy','Anaesthesiology','Dr. Divya Rao','','B',5,'wait','Ultrasound-guided versus landmark technique for internal jugular cannulation',90],
+['PG2025-0139','Dr. Aditya Kumar','Obstetrics and Gynaecology','Dr. Leela Menon','','A',6,'wait','Outcome of induction of labour with oral misoprostol at term',110],
+['PG2024-0088','Dr. Siddharth Jain','General Medicine','Dr. Meera Nair','','B',8,'review','Thyroid dysfunction in patients with type 2 diabetes',820],
+['PG2024-0095','Dr. Rahul Saxena','General Surgery','Dr. Rohan Das','','C',9,'wait','Early oral feeding after bowel anastomosis',830],
+['PG2024-0071','Dr. Neha Agarwal','Paediatrics','Dr. Kavita Joshi','','A',10,'done','Iron deficiency in children with febrile seizures',860],
+['PG2025-0170','Dr. Meghna Das','General Medicine','Dr. Sameer Khan','','',1,'open','',0],
+['PG2025-0144','Dr. Tanvi Shah','General Medicine','Dr. Sameer Khan','','B',2,'review','Frailty index and readmission in elderly medical inpatients',9]];
+
+function mkMail(o,k,to,th,x={},d=stamp()){const t=o.m.tpl.find(t=>t.k===k);if(!t)return;const v={student:th?.name,id:th?.id,title:th?.title,guide:th?.guide,committee:th?.committee,name:to,...x},r=s=>s.replace(/\{\{(\w+)\}\}/g,(_,k)=>v[k]??'');o.mail.push({to,subj:r(t.subj),body:r(t.body),d,rec:th?.id||'',r:0})}
+function blank(d,m){const D=m.depts.find(x=>x.n===d.dept)||{c:'GEN'},yr=d.en.slice(2,6);return{id:`THS/${yr}/${D.c}/${d.en.slice(-4)}`,en:d.en,name:d.name,dept:d.dept,course:d.course,batch:d.batch,title:'',desc:'',guide:'',coguide:'',committee:'',step:1,ss:'open',reg:day(0),upd:day(0),assigned:'',docs:{protocol:[],ppt:[],final:[]},com:[],chk:{},dec:{},coi:{},resp:{},pres:null,finDue:'',rrb:null,iec:null,reps:[],finalSub:null,hardDue:'',hard:null,iecDone:null,cert:null,pubs:[]}}
+function mkTh(o,[en,name,dept,guide,co,com,step,ss,title,dd]){
+ const D=o.m.depts.find(d=>d.n===dept),yr=en.slice(2,6),d0={en,name,dept,course:D.course,batch:`${yr} to ${+yr+3}`};o.dean.push(d0);
+ const th=Object.assign(blank(d0,o.m),{title,guide,coguide:co,step,ss,reg:day(-dd-25),upd:day(-dd)});
+ th.desc=title?`${title}. Single-centre study at AIIMS Rishikesh over 18 months, with written informed consent from every participant.`:'';
+ const A=(d,who,role,act)=>o.audit.push({d,who,role,act,rec:th.id}),M=(k,to,x,d)=>mkMail(o,k,to,th,x,d),fn=name.split(' ').pop().toLowerCase(),t0=-dd,AS='Academic section',AD='Administrator';
+ const up=(k,v,n,d)=>th.docs[k].push({v,n,s:k==='ppt'?'2.4 MB':k==='final'?'4.8 MB':'640 KB',d,by:name});
+ if(step===1&&ss==='open'){th.reg=th.upd=day(-18);A(ts(-18,9),name,'Student','Account created, enrolment verified against the Dean’s list');return th}
+ A(ts(t0-25,9),name,'Student','Account created, enrolment verified against the Dean’s list');
+ up('protocol',1,`protocol-${fn}-v1.docx`,ts(t0,11));up('ppt',1,`protocol-${fn}-v1.pptx`,ts(t0,11,5));A(ts(t0,11,6),name,'Student','Protocol version 1 and presentation submitted');M('submitted',guide,{v:1},ts(t0,11,6));
+ if(step<2)return th;
+ const rs=o.m.com[com];th.committee=com;th.assigned=day(t0+3);A(ts(t0+3,15),AS,AD,'Assigned to Committee '+com);rs.forEach(r=>{th.coi[r]={c:false,d:day(t0+4)};M('assigned',r,{},ts(t0+3,15))});
+ if(step===2&&ss==='review'){th.dec[1]={};th.upd=day(t0+3);return th}
+ th.com.push({r:rs[0],v:1,sec:'Methods',t:'State the inclusion and exclusion criteria in full.',d:ts(t0+12,16)},{r:rs[1],v:1,sec:'Sample size',t:'Give the reference for the sample size calculation.',d:ts(t0+12,17)});th.dec[1]=Object.fromEntries(rs.map(r=>[r,'revise']));A(ts(t0+12,17),AS,AD,'Committee asked for changes on version 1');M('comments',name,{v:1},ts(t0+13,9));th.upd=day(t0+13);
+ if(step===2)return th;
+ up('protocol',2,`protocol-${fn}-v2.docx`,ts(t0+25,10));th.resp[2]='All comments addressed. Criteria and sample size reference added.';th.dec[2]=Object.fromEntries(rs.map(r=>[r,'ok']));A(ts(t0+25,10),name,'Student','Protocol version 2 submitted with response to comments');A(ts(t0+30,12),AS,AD,'All reviewers recommend presentation');
+ th.pres={d:day(t0+45),time:'10:00',venue:'Seminar room 2, Academic block',out:'',fc:''};A(ts(t0+31,11),AS,AD,'Presentation scheduled');M('pres',name,{date:fmt(th.pres.d)+', 10:00',venue:th.pres.venue},ts(t0+31,11));
+ if(step===3){th.pres.d=day(6);th.upd=day(-4);return th}
+ Object.assign(th.pres,{out:'Approved with revisions',fc:'Add a data safety plan and say how missing data will be handled.',od:day(t0+45)});A(ts(t0+45,13),AS,AD,'Presentation outcome recorded: Approved with revisions');M('outcome',name,{out:th.pres.out,fc:th.pres.fc},ts(t0+45,14));th.finDue=addD(th.pres.od,15);
+ if(step===4){th.pres.od=day(-6);th.finDue=day(9);th.upd=day(-6);return th}
+ up('protocol',3,`protocol-${fn}-v3-final.docx`,ts(t0+56,10));th.resp[3]='Data safety plan and missing data handling added.';A(ts(t0+56,10),name,'Student','Revised protocol version 3 submitted');A(ts(t0+58,12),AS,AD,'Revised protocol accepted, forwarded to RRB');th.upd=day(t0+58);
+ if(step===5)return th;
+ th.rrb={no:`RRB/${yr}/${en.slice(-3)}`,d:day(t0+75)};A(ts(t0+75,12),AS,AD,'RRB approval recorded: '+th.rrb.no);M('approval',name,{what:'RRB approval',no:th.rrb.no,date:fmt(th.rrb.d)},ts(t0+75,12));th.upd=th.rrb.d;
+ if(step===6)return th;
+ th.iec={no:`IEC/${yr}/${en.slice(-3)}`,d:day(t0+100)};A(ts(t0+100,12),AS,AD,'IEC approval recorded: '+th.iec.no);M('approval',name,{what:'IEC approval',no:th.iec.no,date:fmt(th.iec.d)},ts(t0+100,12));
+ th.reps=Array.from({length:o.cfg.reps},(_,i)=>({n:i+1,due:addD(th.iec.d,180*(i+1)),s:'draft',t:'',note:'',d:''}));
+ if(step===7){Object.assign(th.reps[0],{s:'done',t:'Enrolment started. 40 participants so far.',d:addD(th.reps[0].due,-3)});Object.assign(th.reps[1],{s:'review',t:'Enrolment at 96 of 150. No adverse events.',d:day(-2)});A(ts(-2,10),name,'Student','Progress report 2 submitted');M('report',guide,{n:2,what:'submitted for your review'},ts(-2,10));th.upd=day(-2);return th}
+ th.reps.forEach(r=>Object.assign(r,{s:'done',t:'Work as planned.',d:addD(r.due,-5)}));
+ const fs=step===8?-12:step===9?-30:-60;th.finalSub={d:day(fs)};up('final',1,`final-thesis-${fn}.pdf`,ts(fs,11));th.hardDue=addD(day(fs),15);A(ts(fs,11),name,'Student','Final thesis submitted online');M('hard',name,{date:fmt(th.hardDue)},ts(fs,11,5));th.upd=day(fs);
+ if(step===8){th.hardDue=day(3);return th}
+ th.hard={d:day(fs+12),copies:3,by:AS};A(ts(fs+12,12),AS,AD,'Hard copies received (3)');M('hardRecv',name,{copies:3,date:fmt(th.hard.d)},ts(fs+12,12));th.upd=th.hard.d;
+ if(step===9)return th;
+ th.iecDone={no:`IEC/${yr}/${en.slice(-3)}/C`,d:day(fs+20)};A(ts(fs+20,12),AS,AD,'IEC approval of completion recorded: '+th.iecDone.no);
+ th.cert={no:`AIIMSR/TC/${YR}/${en.slice(-4)}`,d:day(fs+25),code:'K7Q2-M9XD'};A(ts(fs+25,12),AS,AD,'Completion certificate issued: '+th.cert.no);M('cert',name,{no:th.cert.no,code:th.cert.code},ts(fs+25,12));
+ th.pubs=[{t:'Iron deficiency and febrile seizures in children: a hospital-based study',j:'Journal of Child Health (sample)',y:String(YR),doi:'10.0000/sample.014',pub:true}];th.upd=th.cert.d;return th}
+function seed(){
+ const m={depts:[{n:'General Medicine',c:'MED',course:'MD General Medicine'},{n:'General Surgery',c:'SUR',course:'MS General Surgery'},{n:'Paediatrics',c:'PED',course:'MD Paediatrics'},{n:'Obstetrics and Gynaecology',c:'OBG',course:'MS Obstetrics and Gynaecology'},{n:'Community Medicine',c:'CMD',course:'MD Community Medicine'},{n:'Anaesthesiology',c:'ANS',course:'MD Anaesthesiology'}],
+  guides:[['Dr. Meera Nair','General Medicine'],['Dr. Sameer Khan','General Medicine'],['Dr. Rohan Das','General Surgery'],['Dr. Kavita Joshi','Paediatrics'],['Dr. Leela Menon','Obstetrics and Gynaecology'],['Dr. Arjun Mehta','Community Medicine'],['Dr. Divya Rao','Anaesthesiology']].map(([n,dept])=>({n,dept})),
+  com:{A:['Dr. Priya Sethi','Dr. Vikram Rao','Dr. Nisha Kapoor'],B:['Dr. Farhan Ali','Dr. Sunita Iyer','Dr. Manoj Pillai'],C:['Dr. Rekha Bose','Dr. Anil Gupta','Dr. Tara Singh']},
+  chk:['Title names the population, exposure and outcome','Objectives are clear and measurable','Sample size is justified with a reference','Methods match the objectives','Consent and confidentiality are addressed','Timeline and budget are realistic'],
+  tpl:TPL.map(t=>({...t}))};
+ const o={v:2,u:null,m,cfg:{rev:'4, 6, 7',idle:15,fin:15,hard:15,reps:4},acc:[{mail:'student@hospital.example',pw:'thesis123',role:'student',name:'Dr. Ananya Rao',en:'PG2025-0142',phone:'555 0142'}],dean:[],th:[],audit:[],mail:[],sent:[],f:{}};
+ ROWS.forEach(r=>o.th.push(mkTh(o,r)));
+ o.dean.push({en:'PG2026-0201',name:'Dr. Rahul Verma',dept:'General Surgery',course:'MS General Surgery',batch:'2026 to 2029'},{en:'PG2026-0207',name:'Dr. Sneha Patil',dept:'Paediatrics',course:'MD Paediatrics',batch:'2026 to 2029'});
+ const a=o.th[0],[F,Su,Ma]=m.com.B,A=(d,who,role,act)=>o.audit.push({d,who,role,act,rec:a.id});
+ a.desc='Prospective observational study of 120 adults with sepsis admitted through the emergency department. Lactate is measured at admission and at 6 hours. Clearance is compared between 28-day survivors and non-survivors.';
+ a.coi={[F]:{c:false,d:day(-36)},[Su]:{c:false,d:day(-35)},[Ma]:{c:true,why:'Co-author with the guide on a recent paper',d:day(-37)}};
+ a.com=[{r:F,v:1,sec:'Methods',t:'Define sepsis using the Sepsis-3 criteria and say how you will confirm it.',d:ts(-28,16)},{r:Su,v:1,sec:'Sample size',t:'Give the reference and assumptions behind the sample size of 120.',d:ts(-27,11)},{r:Su,v:1,sec:'Title',t:'Name the outcome and its time point in the title.',d:ts(-27,11,5)},{r:F,v:2,sec:'General',t:'The changes answer my comments.',d:ts(-2,12)}];
+ a.dec={1:{[F]:'revise',[Su]:'revise'},2:{[F]:'ok'}};a.chk={[F]:{v:2,a:m.chk.map(()=>true)}};
+ a.docs.protocol.push({v:2,n:'protocol-rao-v2.docx',s:'702 KB',d:ts(-4,18,20),by:a.name});a.docs.ppt.push({v:2,n:'protocol-rao-v2.pptx',s:'2.6 MB',d:ts(-4,18,22),by:a.name});
+ a.resp={2:'Sepsis is now defined by the Sepsis-3 criteria in Methods. Sample size reference added with its assumptions. Title now names 28-day mortality.'};a.upd=day(-4);
+ A(ts(-37,10),Ma,'Reviewer','Conflict of interest declared');A(ts(-36,10),F,'Reviewer','No conflict of interest declared');A(ts(-35,10),Su,'Reviewer','No conflict of interest declared');A(ts(-27,11,6),'Academic section','Administrator','Committee asked for changes on version 1');A(ts(-4,18,23),a.name,'Student','Protocol version 2 submitted with response to comments');A(ts(-2,12),F,'Reviewer','Decision on version 2: fit for presentation');
+ mkMail(o,'comments',a.name,a,{v:1},ts(-27,12));mkMail(o,'resubmitted',F,a,{v:2},ts(-4,18,23));mkMail(o,'resubmitted',Su,a,{v:2},ts(-4,18,23));mkMail(o,'welcome',a.name,a,{},ts(-65,9));
+ mkMail(o,'status','Academic section',a,{msg:`${Ma} declared a conflict of interest on ${a.id}: co-author with the guide on a recent paper.`},ts(-37,10));
+ delete o.th[12].coi[Su];
+ const byD=(x,y)=>x.d<y.d?1:-1;o.audit.sort(byD);o.mail.sort(byD);o.mail.forEach(x=>x.r=x.d<ts(-6)?1:0);return o}
+
+/* ---------- State and helpers ---------- */
+let S,errs={},pend={},au='in',pa={},ACTOR=null,AF={tile:'',dept:'',com:'',q:''},AQ='',TP=0,MT='depts',IM=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const U=()=>S.acc.find(a=>a.mail===S.u);
+const TH=()=>S.th.find(t=>t.en===U()?.en);
+const COM=c=>S.m.com[c]||[];
+const reviewers=th=>COM(th.committee).filter(r=>!th.coi[r]?.c);
+const alias=(th,r)=>'Reviewer '+(COM(th.committee).indexOf(r)+1);
+const who=(th,r)=>{const u=U();return u?.role==='admin'?r:u?.role==='reviewer'&&u.name===r?'You':alias(th,r)};
+const nv=th=>th.docs.protocol.length;
+const lastVD=th=>{const a=th.assigned||'',b=dOf(th.docs.protocol.at(-1)?.d||'');return a>b?a:b};
+const stStat=(th,i)=>i<th.step?'done':i>th.step?'locked':th.ss;
+const stageTxt=th=>th.step>=10?'Completed':STEPS[th.step].name+': '+LAB[th.ss].toLowerCase();
+const chip=(s,t)=>`<span class="chip ${s}">${esc(t||LAB[s])}</span>`;
+const mail=(k,to,th,x)=>{const o={m:S.m,mail:[]};mkMail(o,k,to,th,x);S.mail.unshift(...o.mail)};
+const log=(act,th)=>{const u=ACTOR||U();S.audit.unshift({d:stamp(),who:u?.name||'Public visitor',role:u?(ACTOR?u.role:ROLE[u.role]):'Public',act,rec:th?.id||'—'})};
+const demoAs=(name,role,fn)=>{ACTOR={name,role};try{fn()}finally{ACTOR=null}};
+const touch=th=>{th.upd=day(0)};
+const code=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<8;i++)s+=c[Math.floor(Math.random()*c.length)];return s.slice(0,4)+'-'+s.slice(4)};
+let tt;const toast=t=>{$('toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',4000)};
+const fd=f=>Object.fromEntries(new FormData(f));
+const csv=rows=>rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+const dl=(name,text,type='text/csv;charset=utf-8')=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+const printHtml=h=>{$('printarea').innerHTML=h;document.documentElement.classList.add('printing');const off=()=>document.documentElement.classList.remove('printing');addEventListener('afterprint',off,{once:true});setTimeout(()=>{print();setTimeout(off,1000)},50)};
+const vurl=c=>location.href.split('#')[0]+'#verify/'+c;
+function qr(t){if(!window.qrcode)return'<div class="qrph sm mut">QR code</div>';const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let p='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c+2} ${r+2}h1v1h-1z`;return`<svg viewBox="0 0 ${n+4} ${n+4}" role="img" aria-label="QR code that opens the verification page" shape-rendering="crispEdges"><rect width="${n+4}" height="${n+4}" fill="#fff"/><path d="${p}" fill="#000"/></svg>`}
+
+/* ---------- What the office, committee and guide do (driven by the demo boxes) ---------- */
+function evalRev(th){const v=nv(th),rs=reviewers(th),d=th.dec[v]||{};if(!rs.length||!rs.every(r=>d[r]))return;
+ if(rs.some(r=>d[r]==='revise')){th.ss='revise';mail('comments',th.name,th,{v});log(`Committee asked for changes on version ${v}`,th)}
+ else{th.ss='wait';mail('status','Academic section',th,{msg:`All reviewers recommend ${th.id} for presentation. Please set a date.`});log('All reviewers recommend presentation',th)}}
+const DO={
+ assign(th,c){th.committee=c;th.step=2;th.ss='review';th.assigned=day(0);th.dec[nv(th)]={};COM(c).forEach(r=>mail('assigned',r,th));mail('status',th.name,th,{msg:`Your protocol is now with review Committee ${c}.`});log('Assigned to Committee '+c,th)},
+ sched(th,d,time,venue){th.step=3;th.ss='review';th.pres={...(th.pres||{}),d,time,venue,out:''};[th.name,th.guide].forEach(n=>mail('pres',n,th,{date:fmt(d)+', '+time,venue}));log('Presentation scheduled for '+fmt(d),th)},
+ out(th,out,fc){Object.assign(th.pres,{out,fc,od:day(0)});[th.name,th.guide].forEach(n=>mail('outcome',n,th,{out,fc:fc||'None'}));log('Presentation outcome recorded: '+out,th);
+  if(out==='Approved'){th.step=5;th.ss='wait';th.finSkip=true}else if(out==='Approved with revisions'){th.step=4;th.ss='open';th.finDue=day(+S.cfg.fin)}else{th.ss='wait';th.pres.d=''}},
+ fin(th,ok){if(ok){th.step=5;th.ss='wait';mail('status',th.name,th,{msg:'Your revised protocol was accepted and forwarded to the Research Review Board.'});log('Revised protocol accepted, forwarded to RRB',th)}else{th.ss='revise';th.finNote='Add the data safety plan as a separate section.';mail('status',th.name,th,{msg:'Your revised protocol was returned: '+th.finNote});log('Revised protocol returned with a comment',th)}},
+ rrb(th,no,d){th.rrb={no,d};th.step=6;th.ss='wait';[th.name,th.guide].forEach(n=>mail('approval',n,th,{what:'RRB approval',no,date:fmt(d)}));log('RRB approval recorded: '+no,th)},
+ iec(th,no,d){th.iec={no,d};th.step=7;th.ss='open';th.reps=Array.from({length:+S.cfg.reps||4},(_,k)=>({n:k+1,due:addD(d,180*(k+1)),s:'draft',t:'',note:'',d:''}));[th.name,th.guide].forEach(n=>mail('approval',n,th,{what:'IEC approval',no,date:fmt(d)}));log('IEC approval recorded: '+no,th)},
+ rep(th,ok){const r=th.reps.find(r=>r.s==='review');if(!r)return;r.s=ok?'done':'draft';r.note=ok?'':'Add the number of participants enrolled and any protocol deviations.';th.ss='open';if(th.reps.every(r=>r.s==='done'))th.step=8;mail('report',th.name,th,{n:r.n,what:ok?'approved by your guide':'returned with a comment'});log(`Progress report ${r.n} ${ok?'approved':'returned'}`,th)},
+ hard(th,d,copies){th.hard={d,copies,by:(ACTOR||U()).name};th.step=9;th.ss='wait';mail('hardRecv',th.name,th,{copies,date:fmt(d)});log(`Hard copies received (${copies})`,th)},
+ iecF(th,no,d){th.iecDone={no,d};mail('approval',th.name,th,{what:'IEC approval of completion',no,date:fmt(d)});log('IEC approval of completion recorded: '+no,th)},
+ cert(th){th.cert={no:`AIIMSR/TC/${YR}/${th.en.slice(-4)}`,d:day(0),code:code()};th.step=10;th.ss='done';mail('cert',th.name,th,{no:th.cert.no,code:th.cert.code});log('Completion certificate issued: '+th.cert.no,th)}};
+
+
+/* ---------- Form pieces ---------- */
+function field([id,label,type,x,opt]){const v=S.f[id]??'',e=errs[id]?`<span class="err" id="er-${id}">${esc(errs[id])}</span>`:'',lab=`<label for="${id}">${esc(label)}${opt?' <span class="mut">(optional)</span>':''}</label>`,a=`id="${id}" data-k="${id}"${errs[id]?` aria-invalid="true" aria-describedby="er-${id}"`:''}`,hint=typeof x==='string'&&x?`<span class="mut sm">${esc(x)}</span>`:'';
+ if(type==='check')return`<div class="f w"><div class="ck"><input type="checkbox" ${a} ${v?'checked':''}><label for="${id}">${esc(label)}</label></div>${e}</div>`;
+ if(type==='select')return`<div class="f">${lab}<select ${a}><option value="">Select</option>${x.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>${e}</div>`;
+ if(type==='area')return`<div class="f w">${lab}${hint}<textarea ${a}>${esc(v)}</textarea>${e}</div>`;
+ return`<div class="f">${lab}<input type="${type}" ${type==='number'?'min="1"':''} ${a} value="${esc(v)}">${hint}${e}</div>`}
+function file(id,label,acc,opt){const f=pend[id],st=f?(f.scan==='scanning'?'Scanning for viruses…':`${esc(f.n)}, ${f.s} · virus scan passed`):(/ppt/.test(acc)?'PowerPoint or PDF':'Word or PDF')+', up to 25 MB';
+ return`<div class="f"><span class="lb">${esc(label)}${opt?' <span class="mut">(optional)</span>':''}</span><div class="file"><input type="file" id="${id}" data-up="${id}" accept="${acc}" aria-label="${esc(label)}"><label class="btn alt sm" for="${id}">${f?'Replace':'Choose file'}</label><span class="sm">${st}</span></div>${errs[id]?`<span class="err">${esc(errs[id])}</span>`:''}</div>`}
+function check(fs){errs={};fs.forEach(([id,label,type,,opt])=>{if(opt)return;if(type==='file'){if(!pend[id])errs[id]='Choose a file';else if(pend[id].scan!=='clean')errs[id]='Wait for the virus scan to finish';return}const v=S.f[id];if(type==='check'?!v:!String(v??'').trim())errs[id]=type==='check'?'Tick this to continue':type==='select'?'Choose an option':'Fill in this field'});return!Object.keys(errs).length}
+const demo=(whom,btns)=>`<div class="rev"><div><h3>Demo only: move the thesis forward</h3><p class="sm mut">In the real system the ${esc(whom)} does this. You only get an email.</p></div><div class="acts">${btns}</div></div>`;
+const ev=(t,d,sub)=>`<li class="${d?'ok':''}"><i></i><div><b>${esc(t)}</b><br><span class="mut sm">${d?fmt(d):'Not yet'}${sub?' · '+esc(sub):''}</span></div></li>`;
+const page=(t,sub,b)=>`<div class="wrap stk lg"><div><h1>${t}</h1><p class="mut" style="margin-top:6px">${sub}</p></div>${b}</div>`;
+const tbl=(head,rows)=>`<div class="tbl-w"><table class="tbl"><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${head.length}" class="mut">Nothing to show</td></tr>`}</tbody></table></div>`;
+
+function docList(th,ks,idx=S.th.indexOf(th)){const L=ks.flatMap(k=>[...th.docs[k]].reverse().map(d=>`<li><div><b>${KIND[k]}, version ${d.v}</b> ${d.v===th.docs[k].length?chip('done','Latest'):''}<br><span class="mut sm">${esc(d.n)} · ${esc(d.s)} · ${fmtT(d.d)} · by ${esc(d.by)}</span><br><span class="sm">✓ Virus scan clean · Stored privately · ${/\.pdf$/i.test(d.n)?'PDF original':'PDF copy for viewing, original kept'}</span></div><button class="btn alt sm" data-a="view" data-v="${idx}:${k}:${d.v}">View</button></li>`));
+ return`<section class="stk"><h2>Documents and versions</h2><ul class="rows">${L.join('')||'<li class="mut">No documents yet</li>'}</ul></section>`}
+function comments(th){const N=nv(th);if(!th.com.length&&!Object.keys(th.resp).length&&!th.committee)return'';let h='<section class="stk"><h2>Committee comments by version</h2>';
+ for(let v=N;v>=1;v--){const cs=th.com.filter(c=>c.v===v),d=th.dec[v]||{},doc=th.docs.protocol[v-1];
+  h+=`<div class="stk" style="gap:10px"><h3>Version ${v} <span class="vtag">· uploaded ${fmtT(doc.d)}</span></h3>${th.resp[v]?`<p class="sm"><b>Student’s response:</b> ${esc(th.resp[v])}</p>`:''}${cs.map(c=>`<div class="cmt"><span><b>${esc(who(th,c.r))}</b> <span class="mut sm">· ${esc(c.sec)} · ${fmtT(c.d)}</span></span><span>${esc(c.t)}</span></div>`).join('')||'<p class="mut sm">No comments on this version.</p>'}${Object.keys(d).length?`<p class="sm mut">${Object.entries(d).map(([r,k])=>`${esc(who(th,r))}: ${k==='ok'?'fit for presentation':'revise and resubmit'}`).join(' · ')}</p>`:''}</div>`}
+ return h+'</section>'}
+function pages(th,k,d){const L=n=>Array.from({length:n},(_,i)=>`<div class="ln" style="width:${88-((i*37)%30)}%"></div>`).join('');
+ if(k==='ppt')return[th.title,'Background and aims','Methods','Expected outcome'].map((t,i)=>`<div class="pg sl"><h4>${esc(t)}</h4>${i?L(4):`<p>${esc(th.name)} · Guide ${esc(th.guide)}</p><p>${esc(th.id)} · version ${d.v}</p>`}</div>`).join('');
+ const head=`<p class="ft" style="margin:0">AIIMS Rishikesh · ${esc(KIND[k])} · ${esc(th.id)} · version ${d.v}</p>`;
+ return`<div class="pg">${head}<h4>${esc(th.title||'Untitled')}</h4><p>Candidate: ${esc(th.name)} · ${esc(th.course)}<br>Guide: ${esc(th.guide)}${th.coguide?' · Co-guide: '+esc(th.coguide):''}</p><p><b>Summary.</b> ${esc(th.desc)}</p>${L(10)}<p class="ft">Page 1</p></div><div class="pg">${head}<p><b>Methods</b></p>${L(8)}<p><b>Ethics</b></p>${L(5)}<p class="ft">Page 2</p></div>`}
+
+/* ---------- Student ---------- */
+function waitTxt(th){const p=th.pres||{};return['','waiting for a committee','with Committee '+th.committee,p.d?`on ${fmt(p.d)} at ${p.time}`:'waiting for a new date','with the Academic section','with the Research Review Board','with the Institutional Ethics Committee','report with your guide',`hand in hard copies by ${fmt(th.hardDue)}`,'certificate being prepared'][th.step]+(th.step===2&&th.ss==='wait'?', waiting for a presentation date':'')}
+function route(th){return`<ol class="route">${STEPS.map((s,i)=>{const x=stStat(th,i);return`<li class="${x==='done'?'done':x==='locked'?'':'now'}" style="--r:${i<5?1:2};--c:${i<5?i+1:10-i}"><a href="#${s.id}"><i>${x==='done'?'✓':i+1}</i><span>${esc(s.name)}</span><small>${LAB[x]}</small></a></li>`}).join('')}</ol>`}
+function sDash(){const th=TH(),i=th.step,n=STEPS[i],mine=['open','revise'].includes(th.ss);
+ const head=i>=10?'Your thesis is complete':mine?(th.ss==='revise'?'Make changes: '+n.name:n.act):`${n.name}: ${waitTxt(th)}`;
+ const cd=i===4&&mine?{v:until(th.finDue),l:`days left to upload the revised protocol`}:i===8&&th.ss==='review'?{v:until(th.hardDue),l:'days left to hand in hard copies'}:{v:-until(th.upd),l:'days since the last change'};
+ const sub=i>=10?'The certificate is ready to view and verify.':i===4&&mine?`Due ${fmt(th.finDue)}, ${dueTxt(th.finDue)}`:i===7&&mine?`Report ${th.reps.find(r=>r.s!=='done')?.n} ${dueTxt(th.reps.find(r=>r.s!=='done')?.due)}`:mine?'It is your turn. Last change '+fmt(th.upd)+'.':'Nothing for you to do on this step now.';
+ const todo=[];if(i<10&&mine)todo.push({t:th.ss==='revise'?'Make changes: '+n.name:n.act,to:n.id,d:i===4?th.finDue:''});if(i===8&&th.ss==='review')todo.push({t:'Hand in the bound hard copies',to:'hard',d:th.hardDue});if(i===3&&th.pres?.d)todo.push({t:'Protocol presentation, '+th.pres.time,to:'pres',d:th.pres.d});
+ const open=th.com.filter(c=>c.v===nv(th)&&th.ss==='revise').length;
+ return`<section class="band"><div class="in"><div class="next"><div><p>${esc(th.name)} · ${esc(th.id)} · ${Math.min(10,i)} of 10 steps complete</p><h1>${esc(head)}</h1><p>${esc(sub)}</p></div></div>${route(th)}</div></section>
+ <div class="wrap"><div class="figs"><div><b>v${nv(th)||0}</b>protocol version</div><div><b>${th.committee?'Committee '+th.committee:'Not yet'}</b>review committee</div><div><b>${open}</b>comments to answer</div><div><b>${Math.abs(cd.v)}</b>${cd.v<0&&cd.l.startsWith('days left')?'days overdue':cd.l}</div></div>
+ <div class="cols"><section class="stk"><h2>To do</h2>${todo.length?`<ul class="rows">${todo.map(t=>`<li><div><b>${esc(t.t)}</b>${t.d?`<br><span class="${until(t.d)<=5?'err':'mut sm'}">${fmt(t.d)}, ${dueTxt(t.d)}</span>`:''}</div><a class="btn alt sm" href="#${t.to}">Open</a></li>`).join('')}</ul>`:'<p class="mut">Nothing is waiting for you.</p>'}
+ <h2 style="margin-top:12px">Recent activity</h2><ul class="rows">${S.audit.filter(a=>a.rec===th.id&&a.role!=='Reviewer').slice(0,6).map(a=>`<li><div>${esc(a.act)}<br><span class="mut sm">${fmtT(a.d)}</span></div></li>`).join('')||'<li class="mut">No activity yet</li>'}</ul></section>
+ <section class="stk"><h2>Your thesis</h2><dl><dt>Thesis ID</dt><dd>${esc(th.id)}</dd><dt>Enrolment</dt><dd>${esc(th.en)}</dd><dt>Title</dt><dd>${esc(th.title||'Not submitted yet')}</dd><dt>Guide</dt><dd>${esc(th.guide||'Not chosen yet')}</dd><dt>Co-guide</dt><dd>${esc(th.coguide||'None')}</dd><dt>Department</dt><dd>${esc(th.dept)}</dd></dl><h2 style="margin-top:12px">Latest notifications</h2><ul class="rows">${S.mail.filter(m=>m.to===th.name).slice(0,3).map(m=>`<li><div>${m.r?'':chip('open','New')+' '}<a href="#inbox">${esc(m.subj)}</a><br><span class="mut sm">${fmtT(m.d)}</span></div></li>`).join('')||'<li class="mut">No notifications yet</li>'}</ul></section></div>
+ <p class="mut sm" style="margin-top:28px">All names, numbers and dates are sample data.</p></div>`}
+
+const BODY={
+ reg:th=>`<div class="info"><h3>Registered on ${fmt(th.reg)}</h3><p>Your enrolment number was found on the Dean’s list and your email was verified.</p></div><dl><dt>Thesis ID</dt><dd>${esc(th.id)}</dd><dt>Enrolment number</dt><dd>${esc(th.en)}</dd><dt>Name</dt><dd>${esc(th.name)}</dd><dt>Course</dt><dd>${esc(th.course)}</dd><dt>Batch</dt><dd>${esc(th.batch)}</dd><dt>Email</dt><dd>${esc(S.acc.find(a=>a.en===th.en)?.mail||'')} (verified)</dd></dl>`,
+ sub(th,x){if(x==='open'){S.f.sdept??=th.dept;const gs=S.m.guides.filter(g=>g.dept===S.f.sdept).map(g=>g.n);
+   return`<form class="stk" data-form="sub" novalidate><div class="grid">${field(['stitle','Thesis title','area'])}${field(['sdesc','Short description','area','Aim, design, setting and sample in a few lines'])}${field(['sdept','Department','select',S.m.depts.map(d=>d.n)])}${field(['sguide','Guide','select',gs])}${field(['sco','Co-guide','select',S.m.guides.map(g=>g.n),1])}<div></div>${file('sprot','Thesis protocol','.doc,.docx,.pdf')}${file('sppt','Protocol presentation','.ppt,.pptx,.pdf')}</div><div class="acts"><button class="btn">Submit protocol</button><button type="button" class="btn alt" data-a="draft">Save draft</button></div></form>`}
+  return`${x==='review'?`<div class="info"><h3>Submitted ${fmtT(th.docs.protocol[0].d)}</h3><p>Your guide ${esc(th.guide)} has been told by email. The Academic section will assign a review committee.</p></div>${demo('Academic section',`${['A','B','C'].map(c=>`<button class="btn sm" data-a="dAssign" data-v="${c}">Assign to Committee ${c}</button>`).join('')}`)}`:''}<section class="stk"><h2>What you submitted</h2><dl><dt>Title</dt><dd>${esc(th.title)}</dd><dt>Description</dt><dd>${esc(th.desc)}</dd><dt>Department</dt><dd>${esc(th.dept)}</dd><dt>Guide</dt><dd>${esc(th.guide)}</dd><dt>Co-guide</dt><dd>${esc(th.coguide||'None')}</dd></dl></section>${docList(th,['protocol','ppt'])}`},
+ rev(th,x){const v=nv(th),rs=reviewers(th),d=th.dec[v]||{};let h='';
+  if(x==='revise')h+=`<div class="note"><h3>The committee asks for changes to version ${v}</h3><p>Read the comments below, then upload a revised protocol with your response.</p></div><form class="stk" data-form="resub" novalidate><div class="grid">${field(['rresp','Your response to the comments','area','Say what you changed for each comment'])}${file('rprot','Revised protocol','.doc,.docx,.pdf')}${file('rppt','Revised presentation','.ppt,.pptx,.pdf',1)}</div><div><button class="btn">Submit version ${v+1}</button></div></form>`;
+  if(x==='review')h+=`<div class="info"><h3>Version ${v} is with Committee ${esc(th.committee)}</h3><p>${rs.filter(r=>d[r]).length} of ${rs.length} reviewers have given a decision.</p></div>${demo('committee reviewers',`<button class="btn sm" data-a="dRev" data-v="ok">All reviewers recommend presentation</button><button class="btn alt sm" data-a="dRev" data-v="revise">A reviewer asks for changes</button>`)}`;
+  if(x==='wait')h+=`<div class="info"><h3>All reviewers recommend your protocol for presentation</h3><p>The Academic section will set a date.</p></div>${demo('Academic section','<button class="btn sm" data-a="dSched">Schedule presentation in 7 days</button>')}`;
+  return h+(x==='done'?'':'<p class="sm mut">Reviewers stay anonymous. You cannot message them; answer their comments in your next version.</p>')+comments(th)+docList(th,['protocol','ppt'])},
+ pres(th,x){const p=th.pres||{};if(x==='done')return p.out?`<dl><dt>Date</dt><dd>${fmt(p.od)}</dd><dt>Venue</dt><dd>${esc(p.venue)}</dd><dt>Outcome</dt><dd>${esc(p.out)}</dd><dt>Final comments</dt><dd>${esc(p.fc||'None')}</dd></dl>`:'';
+  if(p.d)return`<div class="info"><h3>Presentation on ${fmt(p.d)} at ${esc(p.time)}</h3><p>${esc(p.venue)}. Bring presentation version ${th.docs.ppt.length} and be ready for questions from Committee ${esc(th.committee)}.</p></div>${demo('thesis committee',`<button class="btn sm" data-a="dOut" data-v="Approved">Approved</button><button class="btn sm" data-a="dOut" data-v="Approved with revisions">Approved with revisions</button><button class="btn alt sm" data-a="dOut" data-v="Present again">Present again</button>`)}`;
+  return`<div class="note"><h3>You will present again</h3><p>${esc(p.fc||'')}</p><p>The Academic section will set a new date.</p></div>${demo('Academic section','<button class="btn sm" data-a="dSched">Schedule presentation in 7 days</button>')}`},
+ fin(th,x){if(th.finSkip)return'<div class="info">The presentation was approved without revisions, so this step was not needed.</div>';const left=until(th.finDue),tot=+S.cfg.fin;
+  let h=`<div class="note"><h3>Final comments from the presentation</h3><p>${esc(th.pres?.fc)}</p>${th.finNote&&x==='revise'?`<p><b>Returned:</b> ${esc(th.finNote)}</p>`:''}</div>`;
+  if(['open','revise'].includes(x))h+=`<section class="stk"><h2>${left<0?`${-left} days overdue`:`${left} of ${tot} days left`}</h2><div class="bar"><i style="width:${Math.max(0,Math.min(100,(tot-left)/tot*100))}%"></i></div><p class="mut sm">Due ${fmt(th.finDue)}. The countdown started on the presentation day.</p></section><form class="stk" data-form="fin" novalidate><div class="grid">${field(['fchg','What you changed','area'])}${file('fprot','Revised protocol','.doc,.docx,.pdf')}</div><div><button class="btn">Submit revised protocol</button></div></form>`;
+  if(x==='review')h+=`<div class="info"><h3>Version ${nv(th)} submitted ${fmtT(th.docs.protocol.at(-1).d)}</h3><p>The Academic section is checking the changes.</p></div>${demo('Academic section','<button class="btn sm" data-a="dFin" data-v="1">Accept and forward to RRB</button><button class="btn alt sm" data-a="dFin" data-v="0">Return with a comment</button>')}`;
+  return h+docList(th,['protocol'])},
+ rrb:(th,x)=>x==='done'?`<dl><dt>RRB reference</dt><dd>${esc(th.rrb.no)}</dd><dt>Approved on</dt><dd>${fmt(th.rrb.d)}</dd></dl>`:`<div class="info"><h3>With the Research Review Board</h3><p>Your approved protocol, version ${nv(th)}, was forwarded on ${fmt(th.upd)}. You will get an email when the approval is recorded.</p></div>${demo('Academic section','<button class="btn sm" data-a="dRrb">Record RRB approval</button>')}`,
+ iec:(th,x)=>x==='done'?`<dl><dt>IEC approval number</dt><dd>${esc(th.iec.no)}</dd><dt>Approved on</dt><dd>${fmt(th.iec.d)}</dd></dl>`:`<div class="info"><h3>With the Institutional Ethics Committee</h3><p>RRB approval ${esc(th.rrb?.no)} is on file. You will get an email when the IEC approval is recorded.</p></div>${demo('Academic section','<button class="btn sm" data-a="dIec">Record IEC approval</button>')}`,
+ prog(th,x){const r=th.reps.find(r=>r.s!=='done');let h='';
+  if(x!=='done'&&r&&r.s==='review')h+=`<div class="info"><h3>Report ${r.n} is with ${esc(th.guide)}</h3><p>Submitted ${fmt(r.d)}.</p></div>${demo('guide','<button class="btn sm" data-a="dRep" data-v="1">Approve report</button><button class="btn alt sm" data-a="dRep" data-v="0">Return with a comment</button>')}`;
+  else if(x!=='done'&&r)h+=`<form class="stk" data-form="rep" novalidate><h2>Report ${r.n} of ${th.reps.length}, ${dueTxt(r.due)}</h2>${r.note?`<div class="note">${esc(r.note)}</div>`:''}${field(['rdone','Work done in this period','area'])}${field(['rprob','Problems faced','area','',1])}${field(['rplan','Plan for the next six months','area'])}<div><button class="btn">Submit to your guide</button></div></form>`;
+  return h+`<section class="stk"><h2>All reports</h2><ul class="rows">${th.reps.map(r=>`<li><div><b>Report ${r.n}</b><br><span class="mut sm">Due ${fmt(r.due)}${r.d?', submitted '+fmt(r.d):''}</span></div>${chip(r.s==='draft'?'locked':r.s,r.s==='draft'?'Not submitted':r.s==='done'?'Approved':'')}</li>`).join('')}</ul></section>`},
+ hard(th,x){if(x==='open')return`<form class="stk" data-form="final" novalidate><div class="grid">${file('ffinal','Final thesis','.pdf,.doc,.docx')}<div></div>${field(['fabs','Abstract','area'])}${field(['fdecl','The final thesis matches the approved protocol and is my own work','check'])}</div><div><button class="btn">Submit final thesis</button></div></form>`;
+  const left=until(th.hardDue);let h=`<section class="stk"><h2>Events</h2><ul class="tl">${ev('Final thesis submitted online',th.finalSub?.d)}${ev('Hard copies received',th.hard?.d,th.hard?`${th.hard.copies} copies, received by ${th.hard.by}`:'')}</ul></section>`;
+  if(x==='review')h=`<div class="${left<=3?'note':'info'}"><h3>Hand in 3 bound hard copies by ${fmt(th.hardDue)}</h3><p>${left<0?`${-left} days overdue`:`${left} of ${S.cfg.hard} days left`}. Bring them to the Academic section, ground floor.</p></div>${demo('Academic section','<button class="btn sm" data-a="dHard">Record hard-copy receipt</button>')}`+h;
+  return h+docList(th,['final'])},
+ cert(th){const h=`<section class="stk"><h2>Events</h2><ul class="tl">${ev('Final thesis submitted',th.finalSub?.d)}${ev('Hard copies received',th.hard?.d)}${ev('IEC approval recorded',th.iecDone?.d,th.iecDone?.no)}${ev('Completion certificate issued',th.cert?.d,th.cert?.no)}</ul></section>`;
+  if(!th.cert)return`<div class="info"><h3>Your certificate is being prepared</h3><p>${th.iecDone?'IEC approval is recorded. The Academic section will issue the certificate.':'The Academic section is recording the IEC approval.'}</p></div>${demo('Academic section',th.iecDone?'<button class="btn sm" data-a="dCert">Issue certificate</button>':'<button class="btn sm" data-a="dIecF">Record IEC approval</button>')}`+h;
+  return certHtml(th)+`<div class="acts"><button class="btn" data-a="pdf">Download PDF</button><a class="btn alt" href="#verify/${th.cert.code}">Open verification page</a><a href="#pubs">Link a publication</a></div>`+h}};
+function certHtml(th){const c=th.cert;return`<section class="cert"><p>AIIMS Rishikesh · Academic section</p><h2>Certificate of thesis completion</h2><p>This certifies that</p><p style="font-size:24px;font-weight:600">${esc(th.name)}</p><p>${esc(th.course)}, batch ${esc(th.batch)}, enrolment ${esc(th.en)}</p><p>has completed the thesis titled<br><b>${esc(th.title)}</b></p><p>Guide: ${esc(th.guide)} · Thesis ID ${esc(th.id)} · IEC approval ${esc(th.iecDone?.no)}</p><div class="certft"><div class="qr">${qr(vurl(c.code))}</div><p class="sm" style="text-align:left">Certificate ${esc(c.no)}<br>Issued ${fmt(c.d)}<br>Scan the code or enter<br><b>${esc(c.code)}</b> on the verification page</p></div><p class="chip">Sample certificate, not valid</p></section>`}
+function sStep(id){const th=TH(),i=STEPS.findIndex(s=>s.id===id),s=STEPS[i],x=stStat(th,i);
+ const b=x==='locked'?`<div class="info"><h3>This step is locked</h3><p>It opens after <a href="#${STEPS[i-1].id}">${esc(STEPS[i-1].name)}</a> is complete.</p></div>`:BODY[id](th,x);
+ return`<div class="wrap stk lg"><div><div class="hd"><h1>${esc(s.name)}</h1>${chip(x==='done'?'done':x)}</div><p class="mut">Step ${i+1} of 10 · ${esc(s.by)} · ${esc(th.id)}</p></div><div class="cols"><div class="stk lg">${b}</div><aside class="stk"><h2>Good to know</h2><ul class="rows">${s.help.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>${STEPS[i+1]?`<a href="#${STEPS[i+1].id}">Next step: ${esc(STEPS[i+1].name)}</a>`:''}</aside></div></div>`}
+
+const mailList=(all)=>{const me=U().name,L=S.mail.map((m,i)=>[m,i]).filter(([m])=>all||m.to===me);const h=L.length?`<ul class="rows">${L.map(([m,i])=>`<li><div>${!all&&!m.r?chip('open','New')+' ':''}<b>${esc(m.subj)}</b><br><span class="mut sm">${all?'To '+esc(m.to)+' · ':''}${fmtT(m.d)}${m.rec?' · '+esc(m.rec):''}</span></div><button class="btn alt sm" data-a="mview" data-v="${i}">Open</button></li>`).join('')}</ul>`:'<p class="mut">No emails yet.</p>';if(!all)L.forEach(([m])=>m.r=1);return h};
+
+/* ---------- Common pages ---------- */
+function verifyView(c){c=(c||'').toUpperCase();const th=c&&S.th.find(t=>t.cert?.code===c),mask=e=>e.slice(0,7)+'••'+e.slice(-2);
+ return`<div class="pv"><div class="logo">${LOGO}<span>AIIMS Rishikesh<br><span class="mut sm">Certificate verification</span></span></div><h1>Verify a thesis completion certificate</h1>
+ <form class="filt" data-form="vf" novalidate><div class="f"><label for="vcode">Verification code</label><input id="vcode" value="${esc(c)}" placeholder="For example K7Q2-M9XD" autocomplete="off"></div><button class="btn">Verify</button></form>
+ ${c?th?`<section class="okbox stk"><h2 style="color:var(--teal)">✓ This certificate is valid</h2><dl><dt>Certificate</dt><dd>${esc(th.cert.no)}</dd><dt>Issued on</dt><dd>${fmt(th.cert.d)}</dd><dt>Name</dt><dd>${esc(th.name)}</dd><dt>Enrolment</dt><dd>${esc(mask(th.en))}</dd><dt>Course and batch</dt><dd>${esc(th.course)}, ${esc(th.batch)}</dd><dt>Thesis ID</dt><dd>${esc(th.id)}</dd><dt>Thesis title</dt><dd>${esc(th.title)}</dd><dt>Guide</dt><dd>${esc(th.guide)}</dd><dt>IEC approval</dt><dd>${esc(th.iecDone?.no)}</dd>${th.pubs.filter(p=>p.pub).map(p=>`<dt>Publication</dt><dd>${esc(p.t)}, ${esc(p.j)}, ${esc(p.y)}</dd>`).join('')}</dl></section>`:`<div class="note"><h3>No certificate found for ${esc(c)}</h3><p>Check the code on the certificate and try again.</p></div>`:'<p class="mut">Enter the code printed under the QR code. Try K7Q2-M9XD.</p>'}
+ <p class="mut sm">This page shows only the details approved for public verification. All data is sample data.</p><p><a href="#dashboard">${S.u?'Back to the portal':'Sign in to the portal'}</a></p></div>`}
+const V={
+ dashboard:()=>sDash(),
+ inbox:()=>page('Notifications','Emails the portal sent to you.',mailList(0)),
+ docs:()=>{const th=TH();return page('Documents and versions','Every upload is kept as a new version. Word and PowerPoint files also get a PDF copy for the viewer; the original is kept.',docList(th,['protocol','ppt','final'])+`<section class="stk"><h2>Approvals on file</h2><dl>${th.rrb?`<dt>RRB approval</dt><dd>${esc(th.rrb.no)}, ${fmt(th.rrb.d)}</dd>`:''}${th.iec?`<dt>IEC approval</dt><dd>${esc(th.iec.no)}, ${fmt(th.iec.d)}</dd>`:''}${th.iecDone?`<dt>IEC approval of completion</dt><dd>${esc(th.iecDone.no)}, ${fmt(th.iecDone.d)}</dd>`:''}${th.hard?`<dt>Hard-copy receipt</dt><dd>${th.hard.copies} copies, ${fmt(th.hard.d)}</dd>`:''}</dl>${th.rrb?'':'<p class="mut">None yet</p>'}</section>`)},
+ pubs:()=>{const th=TH();return page('Publications','Link papers or conference work that came from your thesis.',`<ul class="rows">${th.pubs.map((p,i)=>`<li><div><b>${esc(p.t)}</b><br><span class="mut sm">${esc(p.j)}, ${esc(p.y)}${p.doi?' · '+esc(p.doi):''}</span></div>${chip(p.pub?'done':'',p.pub?'Public on verification page':'Private')}<button class="btn alt sm" data-a="pubDel" data-v="${i}">Remove</button></li>`).join('')||'<li class="mut">No publications linked yet</li>'}</ul><form class="stk" data-form="pub" novalidate style="max-width:760px"><h2>Link a publication to ${esc(th.id)}</h2><div class="grid">${field(['ptitle','Title of the paper or talk','area'])}${field(['pjour','Journal or conference','text'])}${field(['pyear','Year','number'])}${field(['pdoi','DOI or link','text','',1])}${field(['ppub','Show it on my public verification page','check'])}</div><div><button class="btn">Link publication</button></div></form>`)},
+ profile:()=>{const u=U(),th=TH();return page('My profile','Your account details.',`<div class="cols"><section class="stk"><dl><dt>Name</dt><dd>${esc(u.name)}</dd><dt>Role</dt><dd>${ROLE[u.role]}</dd><dt>Email</dt><dd>${esc(u.mail)}</dd>${th?`<dt>Enrolment</dt><dd>${esc(th.en)}</dd><dt>Thesis ID</dt><dd>${esc(th.id)}</dd>`:''}<dt>Guide</dt><dd>${esc(th.guide||'Not chosen yet')}</dd></dl></section><form class="stk" data-form="pw" novalidate><h2>Change password</h2><div class="f"><label for="pw0">Current password</label><input id="pw0" name="a" type="password" autocomplete="current-password"></div><div class="f"><label for="pw1">New password, at least 8 characters</label><input id="pw1" name="b" type="password" autocomplete="new-password"></div><div><button class="btn">Change password</button></div></form></div>`)}};
+const ALLOW={student:['dashboard','docs','pubs','inbox','profile',...STEPS.map(s=>s.id)]};
+const NAV={student:()=>[['dashboard','Dashboard'],'Thesis steps',...STEPS.map((s,i)=>[s.id,s.name,i]),'Tools',['docs','Documents'],['profile','My profile']],
+};
+
+/* ---------- Sign in, registration, reset ---------- */
+function drawAuth(){const E=k=>errs[k]?`<span class="err" id="er-${k}">${esc(errs[k])}</span>`:'',I=(id,l,type='text',ex='')=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" name="${id}" type="${type}" ${ex} value="${type==='password'?'':esc(pa[id]||'')}"${errs[id]?` aria-invalid="true" aria-describedby="er-${id}"`:''}>${E(id)}</div>`,back='<button type="button" class="link" data-a="au" data-v="in">Back to sign in</button>';
+ let b='';
+ if(au==='in')b=`<h1>Student thesis portal</h1>${I('email','Email','email','autocomplete="username"')}<div class="f"><label for="password">Password</label><div class="pw"><input id="password" name="password" type="password" autocomplete="current-password"><button type="button" data-a="showpw">Show</button></div>${E('password')}</div><button class="btn">Sign in</button><div class="acts"><button type="button" class="link" data-a="au" data-v="reg">Create a student account</button><button type="button" class="link" data-a="au" data-v="reset">Forgot password?</button></div><div class="demo sm"><span>Prototype with sample data. Use this demo login:<br><b>student@hospital.example</b> and <b>thesis123</b></span><button type="button" class="btn alt sm" data-a="demo" data-v="student@hospital.example">Fill demo login</button></div><p class="sm"><a href="#verify">Verify a certificate</a> · <a href="../admin/">Staff console</a> · <a href="../">Home</a> · <button type="button" class="link sm" data-a="reset" style="min-height:0">Reset demo data</button></p>`;
+ if(au==='reg')b=`<h1>Create a student account</h1><p class="mut sm">Your enrolment number must be on the Dean’s list. Try PG2026-0201 or PG2026-0207.</p>${I('en','Enrolment number','text','autocomplete="off" placeholder="PG2026-0201"')}${I('rmail','Email','email','autocomplete="email"')}${I('rpw','Password, at least 8 characters','password','autocomplete="new-password"')}${I('rpw2','Repeat the password','password','autocomplete="new-password"')}<button class="btn">Continue</button>${back}`;
+ if(au==='code')b=`<h1>Check your email</h1><p>We sent a 6-digit code to ${esc(pa.rmail)} to confirm the address belongs to you.</p>${I('vc','Verification code','text','inputmode="numeric" maxlength="6"')}<p class="demo sm">Demo code: <b>135790</b></p><button class="btn">Verify email</button>${back}`;
+ if(au==='reset')b=`<h1>Reset your password</h1>${I('xmail','Email','email','autocomplete="email"')}<button class="btn">Send reset code</button>${back}`;
+ if(au==='reset2')b=`<h1>Choose a new password</h1><p>If an account exists for ${esc(pa.xmail)}, we sent a code to it.</p>${I('xc','Reset code','text','inputmode="numeric" maxlength="6"')}${I('xpw','New password, at least 8 characters','password','autocomplete="new-password"')}<p class="demo sm">Demo code: <b>112233</b></p><button class="btn">Change password</button>${back}`;
+ $('lf').dataset.form='au_'+au;$('lf').innerHTML=`<div class="logo">${LOGO}<span>AIIMS Rishikesh<br><span class="mut sm">Academic section</span></span></div>`+b}
+function login(a,mfa){S.u=a.mail;au='in';pa={};errs={};log('Signed in'+(mfa?' with a one-time code':''));if(location.hash!=='#dashboard')location.hash='dashboard';draw(1)}
+
+/* ---------- Shell ---------- */
+function draw(move){const h=decodeURIComponent(location.hash.slice(1)),pv=h.startsWith('verify');
+ $('pubv').hidden=!pv;$('login').hidden=pv||!!S.u;$('app').hidden=pv||!S.u;
+ if(pv){$('pubv').innerHTML=verifyView(h.split('/')[1]);save();if(move)scrollTo(0,0);return}
+ if(!S.u||!U()||U().role!=='student'){S.u=null;drawAuth();save();return}
+ const u=U(),[p,a]=h.split('/'),k=ALLOW[u.role].includes(p)?p:'dashboard',sd=$('side'),sc=sd.scrollTop,th=TH();
+ const html=STEPS.some(s=>s.id===k)?sStep(k):V[k](a);
+ sd.innerHTML=`<div class="logo">${LOGO}<span>AIIMS Rishikesh</span></div>`+NAV[u.role]().map(n=>typeof n==='string'?`<h3>${n}</h3>`:(()=>{const[id,l,i]=n,cur=k===id||(k==='t'&&id==='dashboard');let badge='';if(i!=null){const x=stStat(th,i);badge=`<span class="n ${x==='done'?'done':x==='locked'?'locked':'now'}">${x==='done'?'✓':i+1}</span>`}return`<a href="#${id}"${cur?' aria-current="page"':''}>${badge}${esc(l)}</a>`})()).join('');sd.scrollTop=sc;
+ $('view').innerHTML=html;
+ const un=S.mail.filter(m=>m.to===u.name&&!m.r).length;$('bell').innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 17h14l-2-3V10a5 5 0 0 0-10 0v4zM10 20h4"/></svg>${un?`<b>${un}</b>`:''}`;$('bell').setAttribute('aria-label',un+' new notifications');
+ $('who').innerHTML=`<b>${esc(u.name)}</b><br><span class="mut sm">${ROLE[u.role]}</span>`;
+ if(move){scrollTo(0,0);$('view').focus({preventScroll:true})}save()}
+const bad=()=>{draw();const k=Object.keys(errs)[0];$(k)?.focus();toast('Some details are missing')};
+const show=(h,wide)=>{const d=$('dlg');d.className=wide?'wide':'';d.innerHTML=h+'<div style="margin-top:18px"><button class="btn" data-a="close">Close</button></div>';if(!d.open)d.showModal()};
+const thOf=v=>S.th[+String(v).split(':')[0]];
+const after=(t,move)=>{draw(move);if(t)toast(t)};
+
+/* ---------- Click actions ---------- */
+const ACT={
+ close:()=>$('dlg').close(),draft(){save();toast('Draft saved on this device')},
+ au(v){au=v;errs={};pa={};drawAuth();$('lf').querySelector('input')?.focus()},
+ demo(v){au='in';errs={};pa={email:v};drawAuth();$('password').value='thesis123';$('lf').querySelector('.btn').focus()},
+ showpw(_,b){const p=$('password'),h=p.type==='password';p.type=h?'text':'password';b.textContent=h?'Hide':'Show'},
+ reset(){if(!confirm('Reset all demo data to the starting sample?'))return;const u=S.u;S=seed();S.u=u&&S.acc.some(a=>a.mail===u)?u:null;pend={};errs={};AF={tile:'',dept:'',com:'',q:''};after('Demo data reset',1)},
+ view(v){const[i,k,n]=v.split(':'),th=S.th[i],d=th.docs[k][n-1];log(`Viewed ${KIND[k].toLowerCase()} version ${n}`,th);save();
+  show(`<h2>${KIND[k]}, version ${d.v}</h2><p class="mut sm" style="margin:6px 0 14px">${esc(d.n)} · ${fmtT(d.d)} · ${/\.pdf$/i.test(d.n)?'Original PDF':'Shown as a PDF copy; the original '+esc(d.n.split('.').pop().toUpperCase())+' file is kept'}</p><div class="pdf">${pages(th,k,d)}</div><div class="acts" style="margin-top:14px"><button class="btn alt sm" data-a="orig">Download original</button><span class="mut sm">Sample document</span></div>`,1)},
+ orig(){toast('The prototype keeps file names only, so there is nothing to download')},
+ mview(v){const m=S.mail[v];m.r=1;show(`<h2>${esc(m.subj)}</h2><p class="mut sm" style="margin-top:6px">To ${esc(m.to)} · ${fmtT(m.d)}${m.rec?' · '+esc(m.rec):''}</p><pre class="mailb">${esc(m.body)}</pre>`);draw()},
+ pdf(v){const th=v!=null&&v!==''?thOf(v):TH();log('Certificate PDF downloaded',th);printHtml(certHtml(th))},
+ /* student-side demo of the other roles */
+ dAssign(c){demoAs('Academic section (demo)','Administrator',()=>DO.assign(TH(),c));after('Assigned to Committee '+c,1)},
+ dRev(k){const th=TH(),v=nv(th);demoAs('Committee reviewers (demo)','Reviewer',()=>{const p=reviewers(th).filter(r=>!th.dec[v]?.[r]);if(k==='revise'&&p[0])th.com.push({r:p[0],v,sec:'Objectives',t:'Make the primary outcome a single measurable variable.',d:stamp()});p.forEach(r=>{(th.dec[v]??={})[r]=k;log(`Decision on version ${v}: ${k==='ok'?'fit for presentation':'revise and resubmit'}`,th)});evalRev(th)});after(k==='ok'?'All reviewers recommend presentation':'Changes requested',1)},
+ dSched(){demoAs('Academic section (demo)','Administrator',()=>DO.sched(TH(),day(7),'10:00','Seminar room 2, Academic block'));after('Presentation scheduled',1)},
+ dOut(v){demoAs('Thesis committee (demo)','Administrator',()=>DO.out(TH(),v,v==='Approved'?'':v==='Present again'?'Rework the sample size section and present again.':'Add a data safety plan and say how missing data will be handled.'));after('Outcome recorded: '+v,1)},
+ dFin(v){demoAs('Academic section (demo)','Administrator',()=>DO.fin(TH(),v==='1'));after(v==='1'?'Accepted and forwarded to RRB':'Returned to the student',1)},
+ dRrb(){const th=TH();demoAs('Academic section (demo)','Administrator',()=>DO.rrb(th,`RRB/${YR}/${th.en.slice(-3)}`,day(0)));after('RRB approval recorded',1)},
+ dIec(){const th=TH();demoAs('Academic section (demo)','Administrator',()=>DO.iec(th,`IEC/${YR}/${th.en.slice(-3)}`,day(0)));after('IEC approval recorded',1)},
+ dRep(v){demoAs(TH().guide+' (demo)','Guide',()=>DO.rep(TH(),v==='1'));after(v==='1'?'Report approved':'Report returned',1)},
+ dHard(){demoAs('Academic section (demo)','Administrator',()=>DO.hard(TH(),day(0),3));after('Hard copies recorded',1)},
+ dIecF(){const th=TH();demoAs('Academic section (demo)','Administrator',()=>DO.iecF(th,`IEC/${YR}/${th.en.slice(-3)}/C`,day(0)));after('IEC approval recorded',1)},
+ dCert(){demoAs('Academic section (demo)','Administrator',()=>DO.cert(TH()));after('Certificate issued',1)},
+ pubDel(v){const th=TH(),p=th.pubs.splice(v,1)[0];log('Publication unlinked: '+p.t,th);after('Publication removed')},
+};
+
+/* ---------- Forms ---------- */
+const takeFile=(th,kind,id)=>{const f=pend[id];th.docs[kind].push({v:th.docs[kind].length+1,n:f.n,s:f.s,d:stamp(),by:th.name});delete pend[id]};
+const clear=ks=>ks.forEach(k=>delete S.f[k]);
+const FORM={
+ au_in(){const m=$('email').value.trim().toLowerCase(),p=$('password').value;pa.email=m;errs={};if(!/^\S+@\S+\.\S+$/.test(m))errs.email='Enter a valid email';if(!p)errs.password='Enter your password';
+  const a=S.acc.find(a=>a.mail===m&&a.pw===p&&a.role==='student');if(!Object.keys(errs).length&&!a)errs.password='Email or password is wrong. Use the demo login below.';if(Object.keys(errs).length){drawAuth();return $(Object.keys(errs)[0])?.focus()}
+  login(a)},
+ au_reg(){const en=$('en').value.trim().toUpperCase(),m=$('rmail').value.trim().toLowerCase(),p=$('rpw').value,p2=$('rpw2').value;pa={en,rmail:m};errs={};const d=S.dean.find(d=>d.en===en);
+  if(!en)errs.en='Enter your enrolment number';else if(!d)errs.en='This enrolment number is not on the Dean’s list. Contact the Academic section.';else if(S.acc.some(a=>a.en===en)||S.th.some(t=>t.en===en))errs.en='An account already exists for this enrolment number';
+  if(!/^\S+@\S+\.\S+$/.test(m))errs.rmail='Enter a valid email';else if(S.acc.some(a=>a.mail===m))errs.rmail='This email is already used';if(p.length<8)errs.rpw='Use at least 8 characters';else if(p!==p2)errs.rpw2='The passwords do not match';
+  if(Object.keys(errs).length){drawAuth();return $(Object.keys(errs)[0])?.focus()}pa.pw=p;au='code';drawAuth();$('vc').focus()},
+ au_code(){if($('vc').value.trim()!=='135790'){errs={vc:'That code is wrong. Use the demo code.'};drawAuth();return $('vc').focus()}const d=S.dean.find(d=>d.en===pa.en),a={mail:pa.rmail,pw:pa.pw,role:'student',name:d.name,en:d.en};S.acc.push(a);const th=blank(d,S.m);S.th.push(th);S.u=a.mail;log('Account created, enrolment verified against the Dean’s list, email verified',th);mail('welcome',th.name,th);login(a)},
+ au_reset(){const m=$('xmail').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(m)){errs={xmail:'Enter a valid email'};drawAuth();return $('xmail').focus()}errs={};pa={xmail:m};au='reset2';drawAuth();$('xc').focus()},
+ au_reset2(){const c=$('xc').value.trim(),p=$('xpw').value;errs={};if(c!=='112233')errs.xc='That code is wrong. Use the demo code.';if(p.length<8)errs.xpw='Use at least 8 characters';if(Object.keys(errs).length){drawAuth();return $(Object.keys(errs)[0])?.focus()}const a=S.acc.find(a=>a.mail===pa.xmail);if(a){a.pw=p;S.audit.unshift({d:stamp(),who:a.name,role:ROLE[a.role],act:'Password reset by email code',rec:'—'})}au='in';pa={email:pa.xmail};errs={};drawAuth();save();toast('Password changed. Sign in with the new password.')},
+ vf(){const c=$('vcode').value.trim().toUpperCase();const th=S.th.find(t=>t.cert?.code===c);S.audit.unshift({d:stamp(),who:'Public visitor',role:'Public',act:`Certificate check for code ${c}: ${th?'valid':'not found'}`,rec:th?.id||'—'});location.hash='verify/'+c},
+ sub(){const th=TH(),fs=[['stitle','','area'],['sdesc','','area'],['sdept','','select'],['sguide','','select'],['sprot','','file'],['sppt','','file']];if(!check(fs))return bad();if(S.f.sco&&S.f.sco===S.f.sguide){errs={sco:'Choose someone other than your guide'};return bad()}
+  Object.assign(th,{title:S.f.stitle.trim(),desc:S.f.sdesc.trim(),dept:S.f.sdept,guide:S.f.sguide,coguide:S.f.sco||'',ss:'review'});takeFile(th,'protocol','sprot');takeFile(th,'ppt','sppt');touch(th);
+  [th.guide,'Academic section',th.coguide].filter(Boolean).forEach(n=>mail('submitted',n,th,{v:1}));log('Protocol version 1 and presentation submitted',th);clear(['stitle','sdesc','sdept','sguide','sco']);after('Submitted. Your guide has been told.',1)},
+ resub(){const th=TH();if(!check([['rresp','','area'],['rprot','','file']]))return bad();const v=nv(th)+1;takeFile(th,'protocol','rprot');if(pend.rppt?.scan==='clean')takeFile(th,'ppt','rppt');th.resp[v]=S.f.rresp.trim();th.dec[v]={};th.ss='review';touch(th);reviewers(th).forEach(r=>mail('resubmitted',r,th,{v}));log(`Protocol version ${v} submitted with response to comments`,th);clear(['rresp']);after(`Version ${v} sent to Committee ${th.committee}`,1)},
+ fin(){const th=TH();if(!check([['fchg','','area'],['fprot','','file']]))return bad();takeFile(th,'protocol','fprot');th.resp[nv(th)]=S.f.fchg.trim();th.ss='review';touch(th);mail('status','Academic section',th,{msg:`${th.name} uploaded the revised protocol, version ${nv(th)}.`});log(`Revised protocol version ${nv(th)} submitted`,th);clear(['fchg']);after('Revised protocol submitted',1)},
+ rep(){const th=TH();if(!check([['rdone','','area'],['rplan','','area']]))return bad();const r=th.reps.find(r=>r.s!=='done');Object.assign(r,{s:'review',t:S.f.rdone.trim(),p:S.f.rplan.trim(),d:day(0),note:''});th.ss='review';touch(th);mail('report',th.guide,th,{n:r.n,what:'submitted for your review'});log(`Progress report ${r.n} submitted`,th);clear(['rdone','rprob','rplan']);after('Report sent to your guide',1)},
+ final(){const th=TH();if(!check([['ffinal','','file'],['fabs','','area'],['fdecl','','check']]))return bad();takeFile(th,'final','ffinal');th.finalSub={d:day(0)};th.hardDue=day(+S.cfg.hard);th.ss='review';touch(th);mail('hard',th.name,th,{date:fmt(th.hardDue)});mail('status','Academic section',th,{msg:`${th.name} submitted the final thesis online. Hard copies are due by ${fmt(th.hardDue)}.`});log('Final thesis submitted online',th);clear(['fabs','fdecl']);after('Final thesis submitted',1)},
+ pub(){const th=TH();if(!check([['ptitle','','area'],['pjour','','text'],['pyear','','text']]))return bad();th.pubs.push({t:S.f.ptitle.trim(),j:S.f.pjour.trim(),y:S.f.pyear,doi:(S.f.pdoi||'').trim(),pub:!!S.f.ppub});log('Publication linked: '+S.f.ptitle.trim(),th);clear(['ptitle','pjour','pyear','pdoi','ppub']);after('Publication linked')},
+ pw(f){const d=fd(f),u=U();if(d.a!==u.pw)return toast('The current password is wrong');if((d.b||'').length<8)return toast('Use at least 8 characters');u.pw=d.b;log('Password changed');after('Password changed')},
+};
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){if(b.tagName!=='A')e.preventDefault();return ACT[b.dataset.a]?.(b.dataset.v,b)}if(e.target.closest('dialog a'))$('dlg').close();if(!e.target.closest('#menu')&&(!e.target.closest('#side')||e.target.closest('#side a')))$('side').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('side').classList.remove('on')});
+document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();errs={};FORM[k]?.(f)});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.k){S.f[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.k==='sdept'){delete S.f.sguide;draw();$('sdept').focus()}save()}});
+document.addEventListener('change',e=>{const t=e.target;
+ const f=t.files?.[0];if(!f)return;
+ if(t.dataset.up){const id=t.id,ok=t.accept.split(',').some(x=>f.name.toLowerCase().endsWith(x));if(!ok){errs[id]='This file type is not allowed here';draw();return $(id)?.focus()}if(f.size>25e6){errs[id]='The file is larger than 25 MB';draw();return $(id)?.focus()}
+  delete errs[id];pend[id]={n:f.name,s:f.size>1e6?(f.size/1e6).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1e3))+' KB',scan:'scanning'};draw();$(id)?.focus();setTimeout(()=>{if(pend[id]?.n===f.name){pend[id].scan='clean';draw();$(id)?.focus()}},700)}});
+addEventListener('hashchange',()=>{errs={};draw(1)});
+addEventListener('load',()=>draw());
+$('menu').onclick=()=>{$('side').classList.add('on');$('side').querySelector('a').focus()};
+$('out').onclick=()=>{log('Signed out');S.u=null;au='in';pa={};pend={};save();draw();$('email')?.focus()};
+const start=d=>{let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}S=o&&o.v===2&&o.th?o:seed();draw()};
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{const o=JSON.parse(e.newValue);if(o&&o.th){S=o;draw()}}catch{}}});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
