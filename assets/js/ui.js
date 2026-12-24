@@ -111,7 +111,7 @@
   /* ---------- Navigation ---------- */
   A.NAV = [
     ['Overview', [['dashboard', 'Dashboard', 'dash', 'dashboard.view'], ['myreviews', 'My reviews', 'review', 'committee.review'], ['mystudents', 'My students', 'users', 'progress.verify']]],
-    ['Thesis workflow', [['theses', 'All theses', 'book', 'thesis.view'], ['committees', 'Committee review', 'review', 'committee.view'], ['presentations', 'Presentations', 'cal', 'presentation.view'], ['approvals', 'RRB and IEC approvals', 'seal', 'approval.view'], ['progress', 'Progress reports', 'chart', 'progress.view'], ['hardcopies', 'Final submission', 'box', 'hardcopy.view'], ['certificates', 'Certificates', 'cert', 'certificate.view']]],
+    ['Thesis workflow', [['enrol', 'Student enrolment', 'user', 'enrol.view'], ['theses', 'All theses', 'book', 'thesis.view'], ['committees', 'Committee review', 'review', 'committee.view'], ['presentations', 'Presentations', 'cal', 'presentation.view'], ['approvals', 'RRB and IEC approvals', 'seal', 'approval.view'], ['progress', 'Progress reports', 'chart', 'progress.view'], ['hardcopies', 'Final submission', 'box', 'hardcopy.view'], ['certificates', 'Certificates', 'cert', 'certificate.view']]],
     ['Communication', [['emails', 'Emails and reminders', 'mail', 'notification.view']]],
     ['Administration', [['master', 'Master data', 'db', 'master.view'], ['import', 'Bulk import', 'upload', 'import.view'], ['users', 'Users and access', 'users', 'users.view'], ['roles', 'Roles and permissions', 'key', 'roles.view'], ['settings', 'Settings', 'gear', 'settings.view']]],
     ['Oversight', [['reports', 'Reports', 'list', 'reports.view'], ['audit', 'Audit log', 'shield', 'audit.view']]]];
@@ -204,7 +204,8 @@
   });
   addEventListener('hashchange', () => A.render(1));
   /* Another tab (student portal or second console) changed the data */
-  addEventListener('storage', e => { if (e.key === A.KEY && e.newValue) { try { const o = JSON.parse(e.newValue); if (o?.th) { A.S = A.ensure(o); if (!$('#dlg').open) A.render(); } } catch { } } });
+  A.keepForm = (sel, fn) => { const m={},L=[...document.querySelectorAll(sel)].filter(e=>e.id||e.name),k=e=>(e.closest('form')?.dataset.form||'')+'#'+(e.id||e.name)+(e.type==='radio'||e.type==='checkbox'?'|'+e.value:'');L.forEach(e=>{if(e.type==='file')m[k(e)]=e.files;else if(e.type==='radio'||e.type==='checkbox')m[k(e)]=e.checked;else m[k(e)]=e.value});const a=document.activeElement,ak=a&&(a.id||a.name)?k(a):null,ss=a&&'selectionStart' in a?[a.selectionStart,a.selectionEnd]:null;fn();[...document.querySelectorAll(sel)].filter(e=>e.id||e.name).forEach(e=>{const v=m[k(e)];if(v===undefined)return;try{if(e.type==='file'){if(v.length){const d=new DataTransfer();[...v].forEach(f=>d.items.add(f));e.files=d.files;e.dispatchEvent(new Event('change',{bubbles:true}))}}else if(e.type==='radio'||e.type==='checkbox')e.checked=v;else if(e.value!==v){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}}catch{}if(k(e)===ak){e.focus();if(ss)try{e.setSelectionRange(...ss)}catch{}}}) };
+  addEventListener('storage', e => { if (e.key === A.KEY && e.newValue) { try { const o = JSON.parse(e.newValue); if (o?.th) { A.S = A.ensure(o); if (!$('#dlg').open) A.keepForm('#view input,#view textarea,#view select', A.render); } } catch { } } });
 
   /* ---------- Global search ---------- */
   function search(q) {

@@ -61,6 +61,7 @@ window.A = window.A || {};
     { g: 'Workflow' },
     { k: 'dashboard', n: 'Dashboard', a: { view: 'Open the dashboard' } },
     { k: 'thesis', n: 'Thesis records', a: { view: 'See thesis records', create: 'Add a thesis on behalf of a student', submit: 'Submit student steps on their behalf (paper submissions)', edit: 'Edit thesis details, extend deadlines', export: 'Export thesis lists', archive: 'Archive completed theses' } },
+    { k: 'enrol', n: 'Student enrolment', a: { view: 'See enrolled students and invitations', create: 'Enrol students and send invitations', edit: 'Edit, resend or cancel invitations', export: 'Export the enrolment list' } },
     { k: 'committee', n: 'Committee review', a: { view: 'See review status and comments', edit: 'Assign or change the committee', review: 'Review as a committee member', administer: 'See reviewer identities' } },
     { k: 'presentation', n: 'Presentations', a: { view: 'See presentation schedule', edit: 'Schedule presentations', approve: 'Record the outcome' } },
     { k: 'approval', n: 'RRB and IEC approvals', a: { view: 'See approvals', approve: 'Record RRB and IEC approvals' } },

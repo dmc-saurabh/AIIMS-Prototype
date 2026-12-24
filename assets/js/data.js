@@ -37,6 +37,7 @@
     ['pwReset', 'Password reset by administrator', 'Your password was reset', 'Dear {{name}},\n\nAn administrator reset your password. Use the link in this email to choose a new one.\n\nResearch Cell'],
     ['remHard', 'Hard copies overdue (to student)', 'Hard copies overdue for {{id}}', 'Dear {{student}},\n\nThe hard copies of thesis {{id}} were due on {{date}}. Please hand them in at the Academic section immediately.\n\nAcademic section'],
     ['remRep', 'Progress report due', 'Progress report {{n}} is due {{when}}', 'Dear {{student}},\n\nProgress report {{n}} for {{id}} is due {{when}}. Please submit it to your guide.\n\nAcademic section'],
+    ['invite', 'Student invitation', 'Activate your AIIMS Rishikesh thesis portal account', 'Dear {{student}},\n\nYou have been enrolled for {{course}} ({{en}}) at AIIMS Rishikesh.\n\nSign in to the student thesis portal to complete your profile:\n{{link}}\n\nEmail: {{email}}\nTemporary password: {{pw}}\n\nThis invitation is valid until {{exp}}. You will choose your own password when you sign in.\n\nAcademic section'],
     ['certRevoked', 'Certificate revoked', 'Certificate {{no}} has been revoked', 'Dear {{student}},\n\nCertificate {{no}} for thesis {{id}} has been revoked. Reason: {{why}}.\n\nAcademic section']].map(([k, n, subj, body]) => ({ k, n, subj, body }));
 
   const ROWS = [
@@ -159,6 +160,16 @@
     const extra = STAFF_TPL.filter(t => !S.m.tpl.some(x => x.k === t.k)); S.m.tpl.push(...extra.map(t => ({ ...t })));
     S.m.guides.forEach(g => { g.email ||= A.slug(g.n) + '@aiims.example'; g.type ||= 'Guide and co-guide'; if (g.active === undefined) g.active = true; });
     S.m.depts.forEach(d => { if (d.hod === undefined) d.hod = d.n === 'General Medicine' ? 'Prof. Rajesh Kumar' : ''; if (d.active === undefined) d.active = true; });
+    if (!S.enrv) {
+      S.roles.forEach(r => { const add = { sysadmin: ['view', 'create', 'edit', 'export'], 'research-cell': ['view', 'create', 'edit', 'export'], 'rrb-admin': ['view'], dean: ['view', 'export'], hod: ['view'] }[r.id]; if (add) r.perms = [...new Set([...r.perms, ...add.map(a => 'enrol.' + a)])]; });
+      const D = n => S.m.depts.find(d => d.n === n);
+      [['PG2026-0221', 'Dr. Ishita Rawat', 'General Medicine', 'ishita.rawat@student.example', '98370 10221', 'Welcome@4821', -2], ['PG2026-0222', 'Dr. Kabir Malhotra', 'General Surgery', 'kabir.malhotra@student.example', '98370 10222', 'Welcome@7310', -20]].forEach(([en, name, dept, email, phone, pw, ago]) => {
+        if (S.dean.some(d => d.en === en) || !D(dept)) return;
+        S.dean.push({ en, name, dept, course: D(dept).course, batch: '2026 to 2029', email, phone, inv: { st: 'sent', pw, d: A.ts(ago, 11), exp: A.day(ago + 14), by: 'Ms. Kavya Sharma', n: 1 } });
+        A.mkMail(S, 'invite', name, { id: en, name }, { course: D(dept).course, en, email, pw, exp: A.fmt(A.day(ago + 14)), link: 'student portal' }, A.ts(ago, 11));
+      });
+      S.mail.sort((x, y) => x.d < y.d ? 1 : -1); S.enrv = 1;
+    }
     A.ensure2?.(S);
     S.comInfo ||= { A: { chair: 'Dr. Priya Sethi', focus: 'Clinical and surgical specialities' }, B: { chair: 'Dr. Farhan Ali', focus: 'Medicine and allied' }, C: { chair: 'Dr. Rekha Bose', focus: 'Surgery and community health' } };
     return S;
