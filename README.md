@@ -16,6 +16,8 @@ Both apps use the same storage key, so a step taken in one shows up in the other
 
 Staff: password `admin123`, one-time code `246810`.
 
+**Testing mode (on by default):** one-time codes are skipped everywhere: staff two-step sign-in, staff and student password reset codes, and the student email verification code. Turn it off with the "Testing mode: skip one-time codes" switch on the staff sign-in page, the student sign-in page, or Settings → Security. The switch is shared by both portals in the same browser.
+
 | Role | Email |
 |---|---|
 | Research Cell Administrator | researchcell@aiims.example |

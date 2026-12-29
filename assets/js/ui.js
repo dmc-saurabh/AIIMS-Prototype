@@ -239,7 +239,7 @@
         <button class="btn lg">Sign in</button>
         <div class="acts" style="justify-content:space-between"><button type="button" class="link sm" data-act="authStep" data-v="forgot">Forgot password?</button><a class="sm" href="../student/">Student portal</a></div>
       </form>
-      <div class="demo-box"><div class="sm"><b>Prototype demo accounts.</b> Password <b>admin123</b> for all. One-time code <b>246810</b>.</div><div class="demo-acc">${DEMO.map(([m, l]) => `<button type="button" data-act="demoFill" data-v="${m}" style="grid-column:1/-1"><span>${esc(l)}</span><span class="mut">${esc(m)}</span></button>`).join('')}</div></div>
+      <div class="demo-box"><div class="sm"><b>Prototype demo accounts.</b> Password <b>admin123</b> for all. One-time code <b>246810</b>.</div><label class="switch w" style="margin-top:10px"><input type="checkbox" data-act="skipOtp" ${A.skipOtp() ? 'checked' : ''}><span><b class="sm">Testing mode: skip one-time codes</b><br><span class="xs mut">Sign-in, password reset and student email codes are not asked, in the staff console and the student portal.</span></span></label><div class="demo-acc">${DEMO.map(([m, l]) => `<button type="button" data-act="demoFill" data-v="${m}" style="grid-column:1/-1"><span>${esc(l)}</span><span class="mut">${esc(m)}</span></button>`).join('')}</div></div>
       <p class="xs mut">All names and data are sample data. <button type="button" class="link xs" data-act="resetAll">Reset demo data</button></p>`;
     if (AU.step === 'mfa') b = `<div><h2>Two-step verification</h2><p class="mut" style="margin-top:4px">Your role requires a one-time code. Enter the 6-digit code from your authenticator app for <b>${esc(AU.email)}</b>.</p></div>
       <form class="stack" data-form="mfa" novalidate><div class="otp">${Array.from({ length: 6 }, (_, i) => `<input class="in" name="o${i}" inputmode="numeric" maxlength="1" autocomplete="${i ? 'off' : 'one-time-code'}" aria-label="Digit ${i + 1}">`).join('')}</div>${E('otp')}
@@ -248,17 +248,20 @@
     if (AU.step === 'forgot') b = `<div><h2>Reset your password</h2><p class="mut" style="margin-top:4px">We will email a reset code to your official address.</p></div>
       <form class="stack" data-form="forgot" novalidate>${A.fld('Official email', `<input name="email" type="email" value="${esc(AU.email)}">${E('email')}`)}<button class="btn lg">Send reset code</button><button type="button" class="link sm" data-act="authStep" data-v="in">Back to sign in</button></form>`;
     if (AU.step === 'forgot2') b = `<div><h2>Choose a new password</h2><p class="mut" style="margin-top:4px">If an account exists for ${esc(AU.email)}, a code was sent to it.</p></div>
-      <form class="stack" data-form="forgot2" novalidate>${A.fld('Reset code', `<input name="code" inputmode="numeric" maxlength="6">${E('code')}`)}${A.fld('New password', `<input name="pw" type="password" autocomplete="new-password">${E('pw')}`, `At least ${A.S.cfg.pwMin} characters`)}<div class="note gold sm">Demo code: <b>112233</b></div><button class="btn lg">Change password</button><button type="button" class="link sm" data-act="authStep" data-v="in">Back to sign in</button></form>`;
+      <form class="stack" data-form="forgot2" novalidate>${A.fld('Reset code', `<input name="code" inputmode="numeric" maxlength="6">${E('code')}`)}${A.fld('New password', `<input name="pw" type="password" autocomplete="new-password">${E('pw')}`, `At least ${A.S.cfg.pwMin} characters`)}${A.skipOtp() ? '<div class="note info sm">Testing mode: no code needed, leave it blank.</div>' : '<div class="note gold sm">Demo code: <b>112233</b></div>'}<button class="btn lg">Change password</button><button type="button" class="link sm" data-act="authStep" data-v="in">Back to sign in</button></form>`;
     $('#authForm').innerHTML = b;
     if (AU.step === 'mfa') { const ins = $$('.otp input'); ins.forEach((x, i) => { x.addEventListener('input', () => { x.value = x.value.replace(/\D/g, ''); if (x.value && ins[i + 1]) ins[i + 1].focus(); }); x.addEventListener('keydown', e => { if (e.key === 'Backspace' && !x.value && ins[i - 1]) ins[i - 1].focus(); }); x.addEventListener('paste', e => { const t = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (t.length > 1) { e.preventDefault(); ins.forEach((y, j) => y.value = t[j] || ''); ins[Math.min(5, t.length)].focus(); } }); }); ins[0].focus(); }
     else $('#authForm input')?.focus();
   };
+  A.OTPKEY = 'aiims-skip-otp';
+  A.skipOtp = () => localStorage.getItem(A.OTPKEY) !== '0';
+  A.act.skipOtp = (v, el) => { localStorage.setItem(A.OTPKEY, A.skipOtp() ? '0' : '1'); A.toast(A.skipOtp() ? 'Testing mode on: one-time codes are skipped everywhere' : 'One-time codes are asked again'); if (A.me()) A.render(); else A.drawAuth(); };
   A.act.authStep = v => { AU = { step: v, email: AU.email, err: {} }; A.drawAuth(); };
   A.act.demoFill = v => { AU = { step: 'in', email: v, err: {} }; A.drawAuth(); $('#authForm [name=pw]').value = 'admin123'; $('#authForm .btn').focus(); };
   A.act.resetAll = () => { if (!confirm('Reset all demo data, for both the staff console and the student portal?')) return; localStorage.removeItem(A.KEY); A.load(); A.toast('Demo data reset'); A.drawAuth(); };
   const finish = u => {
     sessionStorage.setItem(A.SESSION, u.email); u.last = A.stamp(); AU = { step: 'in', email: '', err: {} };
-    A.log('Signed in' + (A.myRole().mfa && A.S.cfg.mfa ? ' with a one-time code' : ''));
+    A.log('Signed in' + (A.myRole().mfa && A.S.cfg.mfa ? (A.skipOtp() ? ', one-time code skipped (testing mode)' : ' with a one-time code') : ''));
     if (A.S.cfg.auto && A.can('notification.administer')) { const d = A.dueReminders(); if (d.length) { A.sendReminders(d, true); setTimeout(() => A.toast(`${A.plural(d.length, 'reminder')} sent automatically`), 400); } }
     A.save(); A.touchActivity(); sessionStorage.removeItem('aiims-mod'); location.hash = A.home(); A.render(1);
   };
@@ -270,7 +273,7 @@
     if (!Object.keys(AU.err).length) { if (!u || u.pw !== d.pw) AU.err.pw = 'Email or password is wrong'; else if (!u.active) AU.err.email = 'This account is deactivated. Contact the Research Cell.'; }
     if (Object.keys(AU.err).length) { A.drawAuth(); return; }
     const r = A.S.roles.find(x => x.id === u.role);
-    if (r?.mfa && A.S.cfg.mfa && localStorage.getItem('aiims-trust-' + u.email) !== '1') { AU.step = 'mfa'; A.drawAuth(); } else finish(u);
+    if (r?.mfa && A.S.cfg.mfa && localStorage.getItem('aiims-trust-' + u.email) !== '1' && !A.skipOtp()) { AU.step = 'mfa'; A.drawAuth(); } else finish(u);
   };
   A.form.mfa = (f, d) => {
     const c = Array.from({ length: 6 }, (_, i) => d['o' + i] || '').join('');
@@ -279,7 +282,7 @@
   };
   A.form.forgot = (f, d) => { const m = d.email.trim().toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(m)) { AU.err = { email: 'Enter a valid email' }; return A.drawAuth(); } AU = { step: 'forgot2', email: m, err: {} }; A.drawAuth(); };
   A.form.forgot2 = (f, d) => {
-    AU.err = {}; if (d.code !== '112233') AU.err.code = 'That code is wrong. Use 112233.'; if ((d.pw || '').length < +A.S.cfg.pwMin) AU.err.pw = `Use at least ${A.S.cfg.pwMin} characters`;
+    AU.err = {}; if (d.code !== '112233' && !A.skipOtp()) AU.err.code = 'That code is wrong. Use 112233.'; if ((d.pw || '').length < +A.S.cfg.pwMin) AU.err.pw = `Use at least ${A.S.cfg.pwMin} characters`;
     if (Object.keys(AU.err).length) return A.drawAuth();
     const u = A.S.staff.find(s => s.email === AU.email); if (u) { u.pw = d.pw; A.S.audit.unshift({ d: A.stamp(), who: u.name, role: A.S.roles.find(r => r.id === u.role)?.name, act: 'Password reset by email code', rec: '—' }); A.save(); }
     AU = { step: 'in', email: AU.email, err: {} }; A.drawAuth(); A.toast('Password changed. Sign in with the new password.');
