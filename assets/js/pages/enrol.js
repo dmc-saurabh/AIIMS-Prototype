@@ -9,7 +9,7 @@
   /* Status of one enrolled student */
   A.invStatus = d => {
     const a = accOf(d);
-    if (a) return { k: 'active', t: 'Activated', c: 'ok', sub: a.created ? 'Profile completed ' + fmt(a.created) : 'Account active' };
+    if (a) { const prof = a.phone && a.dob && a.gender && a.mreg && a.addr && (a.emgN || a.emg); return { k: 'active', t: 'Activated', c: 'ok', sub: a.tmp || !prof ? `Signed in · setup pending (${[a.tmp && 'password', !prof && 'profile'].filter(Boolean).join(', ')})` : 'Account set up' + (a.created ? ' · since ' + fmt(a.created) : '') }; }
     const th = A.S.th.find(t => t.en === d.en); if (th) return { k: 'active', t: 'Activated', c: 'ok', sub: 'Stage: ' + A.stage(th) };
     if (d.inv?.st === 'sent' && A.until(d.inv.exp) < 0) return { k: 'expired', t: 'Invitation expired', c: 'bad', sub: 'Expired ' + fmt(d.inv.exp) };
     if (d.inv?.st === 'sent') return { k: 'sent', t: 'Invited', c: 'gold', sub: `Sent ${fmt(d.inv.d)}${d.inv.n > 1 ? ` (${d.inv.n} times)` : ''} · valid to ${fmt(d.inv.exp)}` };
@@ -42,7 +42,7 @@
       const base = A.S.dean.filter(d => A.myRole().scope !== 'department' || d.dept === A.me().dept), act = base.filter(A.isActive).length;
       const ready = base.filter(d => A.invStatus(d).k === 'none');
       const batches = [...new Set(A.S.dean.map(d => d.batch))].sort().reverse();
-      const kp = [['', 'All students', base.length, 'On the Dean’s list', ''], ['active', 'Active', act, 'Signed in and completed profile', 'var(--ok)'], ['inactive', 'Inactive', base.length - act, 'Not yet signed in', 'var(--warn)']];
+      const kp = [['', 'All students', base.length, 'On the Dean’s list', ''], ['active', 'Active', act, 'Signed in to the student portal', 'var(--ok)'], ['inactive', 'Inactive', base.length - act, 'Not yet signed in', 'var(--warn)']];
       return A.ph('Thesis workflow', 'Student enrolment', 'Enrol postgraduate students one by one or from an Excel file. Each student gets an email invitation, signs in with it and completes their profile.', `${A.exportBtns('enrol|enrol.export')}${C ? `<a class="btn ghost" href="#import/students">${A.ic('upload')}Import from Excel</a>${A.btn('Enrol a student', 'enrolDlg', '', '', 'plus')}` : ''}`)
         + `<div class="kpis" style="margin-bottom:18px">${kp.map(([k, l, v, d, dot]) => A.kpi(l, v, d, { act: 'enrolF', val: k, pressed: (f.s || '') === k, dot })).join('')}</div>`
         + (C && ready.length ? `<div class="note info sm" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>${A.plural(ready.length, 'student')} ${ready.length === 1 ? 'has' : 'have'} an email but no invitation yet.</span>${A.btn(`Invite all ${ready.length}`, 'inviteAll', '', 'sm', 'send')}</div>` : '')
