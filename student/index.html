@@ -77,9 +77,12 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .n.done{background:var(--teal);color:var(--on);border-color:var(--teal)}a[aria-current] .n.done{background:var(--on);color:var(--teal)}
 .n.now{background:#ff6b57;border-color:#ff6b57;color:#2b0700}.n.locked{opacity:.6}
 #top{display:flex;align-items:center;gap:10px;padding:10px clamp(16px,3vw,36px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:15;background:var(--bg)}
-#top .who{margin-inline-start:auto;text-align:end;line-height:1.25;font-size:14px}
+#top .who{text-align:start;line-height:1.25;font-size:14px}
+.um{position:relative;margin-inline-start:auto}#umb{display:flex;align-items:center;gap:12px;height:auto;min-height:44px;padding:5px 12px}#umb svg{flex:none;transition:transform .15s}#umb[aria-expanded=true] svg{transform:rotate(180deg)}
+#umm{position:absolute;inset-inline-end:0;top:calc(100% + 6px);min-width:max(100%,180px);padding:6px;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgb(0 20 22/.18)}
+#umm a,#umm button{display:flex;align-items:center;width:100%;min-height:44px;padding:6px 12px;border:0;border-radius:6px;background:none;color:var(--ink);text-decoration:none;text-align:start}#umm a:hover,#umm button:hover{background:var(--soft)}#umm button{color:var(--hot)}
 .ib{position:relative;min-width:44px;height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);display:grid;place-items:center;padding:0 10px;color:var(--ink);text-decoration:none}
-.ib b{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;border-radius:11px;background:#ff6b57;color:#2b0700;font-size:13px;line-height:22px;padding:0 5px;text-align:center}
+#bell b{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;border-radius:11px;background:#ff6b57;color:#2b0700;font-size:13px;line-height:22px;padding:0 5px;text-align:center}
 #menu{display:none}.wrap{padding:clamp(20px,3vw,36px) clamp(16px,3vw,36px);max-width:1240px}
 @media(max-width:900px){#app{grid-template-columns:minmax(0,1fr)}#menu{display:grid}#side{position:fixed;z-index:20;inset:0 auto 0 0;width:min(300px,86vw);transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s;box-shadow:0 0 0 100vmax transparent}#side.on{transform:none;visibility:visible;box-shadow:0 0 0 100vmax rgb(0 20 22/.55)}}
 .band{background:var(--band);color:#fff;padding:clamp(22px,3vw,36px) clamp(16px,3vw,36px)}
@@ -140,7 +143,7 @@ dialog{width:min(560px,calc(100vw - 32px));max-height:88vh;border:0;border-radiu
 <div id="app" hidden>
   <nav id="side" aria-label="Main"></nav>
   <div>
-    <header id="top"><button class="ib" id="menu" aria-label="Open menu"><svg width="20" height="16" stroke="currentColor" stroke-width="2.5"><path d="M0 2h20M0 8h20M0 14h20"/></svg></button><a class="ib" id="bell" href="#inbox" aria-label="Notifications"></a><div class="who" id="who"></div><button class="ib" id="out">Sign out</button></header>
+    <header id="top"><button class="ib" id="menu" aria-label="Open menu"><svg width="20" height="16" stroke="currentColor" stroke-width="2.5"><path d="M0 2h20M0 8h20M0 14h20"/></svg></button><a class="ib" id="bell" href="#inbox" aria-label="Notifications"></a><div class="um"><button class="ib" id="umb" aria-expanded="false" aria-controls="umm"><span class="who" id="who"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><div id="umm" hidden><a href="#profile">Profile</a><button id="out">Sign out</button></div></div></header>
     <main id="view" tabindex="-1" style="outline:0"></main>
   </div>
 </div>
@@ -524,7 +527,12 @@ document.addEventListener('change',e=>{const t=e.target;
 addEventListener('hashchange',()=>{errs={};pf={};draw(1);const g=sessionStorage.getItem('aiims-go');if(g){sessionStorage.removeItem('aiims-go');setTimeout(()=>$(g)?.focus(),50)}});
 addEventListener('load',()=>draw());
 $('menu').onclick=()=>{$('side').classList.add('on');$('side').querySelector('a').focus()};
-$('out').onclick=()=>{log('Signed out');S.u=null;au='in';pa={};pend={};save();draw();$('email')?.focus()};
+const um=on=>{$('umm').hidden=!on;$('umb').setAttribute('aria-expanded',on)};
+$('umb').onclick=()=>um($('umm').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('#umb'))um(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('umm').hidden){um(false);$('umb').focus()}});
+document.querySelector('.um').addEventListener('focusout',e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))um(false)});
+$('out').onclick=()=>{um(false);log('Signed out');S.u=null;au='in';pa={};pend={};save();draw();$('email')?.focus()};
 const start=d=>{let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}S=o&&o.v===2&&o.th?o:seed();draw()};
 const keepForm=(sel,fn)=>{const m={},L=[...document.querySelectorAll(sel)].filter(e=>e.id||e.name),k=e=>(e.closest('form')?.dataset.form||'')+'#'+(e.id||e.name)+(e.type==='radio'||e.type==='checkbox'?'|'+e.value:'');L.forEach(e=>{if(e.type==='file')m[k(e)]=e.files;else if(e.type==='radio'||e.type==='checkbox')m[k(e)]=e.checked;else m[k(e)]=e.value});const a=document.activeElement,ak=a&&(a.id||a.name)?k(a):null,ss=a&&'selectionStart' in a?[a.selectionStart,a.selectionEnd]:null;fn();[...document.querySelectorAll(sel)].filter(e=>e.id||e.name).forEach(e=>{const v=m[k(e)];if(v===undefined)return;try{if(e.type==='file'){if(v.length){const d=new DataTransfer();[...v].forEach(f=>d.items.add(f));e.files=d.files;e.dispatchEvent(new Event('change',{bubbles:true}))}}else if(e.type==='radio'||e.type==='checkbox')e.checked=v;else if(e.value!==v){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}}catch{}if(k(e)===ak){e.focus();if(ss)try{e.setSelectionRange(...ss)}catch{}}})};
 addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{const o=JSON.parse(e.newValue);if(o&&o.th){S=o;keepForm('#view input,#view textarea,#view select,#lf input,#lf textarea,#lf select',draw)}}catch{}}});
