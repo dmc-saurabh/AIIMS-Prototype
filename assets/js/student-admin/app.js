@@ -32,7 +32,7 @@ const done = t => { save(); $('dlg').close(); draw(); toast(t); };
 /* ---------- One row per student on the Dean's list ---------- */
 const rowOf = d => {
   const th = S.th.find(t => t.en === d.en && !t.deleted), nv = th ? th.docs.protocol.length : 0;
-  return { d, th, nv, rec: th ? th.id : d.en, reg: !!th, sub: nv > 0, ret: !!th && th.ss === 'revise', ext: d.ext && d.ext.st === 'pending' && !nv };
+  return { d, th, nv, rec: th ? th.id : d.en, reg: !!th && !registrationDue(d, th), sub: nv > 0, ret: !!th && th.ss === 'revise', ext: d.ext && d.ext.st === 'pending' && !nv };
 };
 const all = () => S.dean.map(rowOf).sort((a, b) => a.d.en < b.d.en ? 1 : -1);
 const get = en => rowOf(S.dean.find(d => d.en === en));
@@ -61,13 +61,14 @@ const IC = {
 const ini = n => esc(n.replace(/^(Dr|Prof|Mr|Ms|Mrs)\.?\s+/i, '').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase());
 const person = (r, sub) => `<div class="who"><span class="av" aria-hidden="true">${ini(r.d.name)}</span><div>${link(r)}<br><span class="mut sm">${sub}</span></div></div>`;
 const link = r => `<a href="student.html?en=${encodeURIComponent(r.d.en)}">${esc(r.d.name)}</a>`;
-const regChip = r => r.reg ? chip('Complete', 'ok') : invited(r.d) ? chip('Invited') : chip('Not registered');
+const regChip = r => r.reg ? chip('Complete', 'ok') : r.th ? chip('Incomplete', 'hot') : invited(r.d) ? chip('Invited') : chip('Not registered');
 const subChip = r => r.ret ? chip('Returned', 'hot') : r.sub ? chip('Submitted', 'ok') : until(r.d.subDue) < 0 ? chip('Overdue', 'hot') : chip('Pending');
 const wait = t => `<span class="mut">${esc(t)}</span>`;
 /* The next step for the admin; empty when the protocol is through */
 function action(r) {
   const { d, th } = r, en = d.en;
   if (r.ext) return btn('Review extension', 'ext', en, 'sm');
+  if (!r.reg && th) return btn('Send reminder', 'remind', en);
   if (!r.reg) return btn(d.inv ? 'Resend invitation' : 'Send invitation', 'invite', en);
   if (!r.sub) return btn('Send reminder', 'remind', en);
   if (th.step === 1 && th.ss === 'review') return (th.res ? btn('Assign committee', 'assign', en, 'sm') : btn('Send to Research', 'research', en, 'sm')) + btn('Return', 'ret', en);
@@ -134,12 +135,14 @@ const PAGES = {
     document.title = d.name + ' · Student admin'; $('name').textContent = d.name; $('meta').textContent = `${d.en} · ${d.course}`;
     const docs = th ? [...th.docs.protocol.map(x => ['Protocol', x]), ...th.docs.ppt.map(x => ['Presentation', x])].sort((a, b) => a[1].d < b[1].d ? 1 : -1) : [];
     const acts = S.audit.filter(a => a.rec === r.rec || a.rec === d.en).slice(0, 8);
+    const g = th && th.regn, pic = regFiles.get(d.en);
+    const regn = g ? `<section class="sec"><h2>Registration details</h2>${pic.photo ? `<img src="${esc(pic.photo.url)}" alt="Passport photo of ${esc(d.name)}" style="height:120px;max-width:100%;object-fit:contain;justify-self:start;border-radius:6px">` : ''}<dl>${row('Completed on', fmt(g.d))}${row('Course', esc(d.course))}${row('Guide', esc(g.guide))}${row('Guide email', esc(g.guideMail))}${row('Co-guides', g.co.map(c => `${esc(c.n)}, ${esc(c.d)}`).join('<br>'))}${row('Aadhaar card', pic.aadhaar ? btn('View photo', 'aadhaar', d.en) : '')}</dl></section>` : '';
     $('body').innerHTML = `<div class="two"><div class="stk">
       <section class="sec"><div class="hd"><h2>Protocol</h2>${r.sub && !r.ret ? chip(stageOf(th), 'ok') : subChip(r)}</div>${action(r) || !r.sub ? `<div class="acts">${action(r)}${r.sub ? '' : btn('Change deadline', 'due', d.en)}</div>` : ''}${r.ret ? `<p class="note hot">${remark(r)}</p>` : ''}
       <dl>${row('Deadline', fmt(d.subDue))}${row('Title', esc(th && th.title))}${row('Description', esc(th && th.desc))}${row('Guide', esc(th && th.guide))}${row('Committee', th && th.committee ? 'Committee ' + esc(th.committee) : '')}</dl></section>
       <section class="sec"><h2>Uploaded files</h2><ul class="rows">${docs.map(([k, x]) => `<li class="fl"><i>${svg(IC.file)}</i><div><b>${k}, version ${x.v}</b><br><span class="mut sm">${esc(x.n)} · ${esc(x.s)} · ${fmt(x.d)}</span></div></li>`).join('') || '<li class="mut">No files yet</li>'}</ul></section></div>
       <div class="stk"><section class="sec"><h2>Student</h2><dl>${row('Registration', regChip(r))}${row('Enrolment number', esc(d.en))}${row('Email', esc((S.acc.find(a => a.en === d.en) || d).mail || d.email))}${row('Mobile', esc(d.phone))}${row('Department', esc(d.dept))}${row('Batch', esc(d.batch))}${row('Thesis ID', esc(th && th.id))}</dl></section>
-      <section class="sec"><h2>Comments</h2>${noteList(d)}<div>${btn('Add comment', 'note', d.en)}</div></section>
+      ${regn}<section class="sec"><h2>Comments</h2>${noteList(d)}<div>${btn('Add comment', 'note', d.en)}</div></section>
       <section class="sec"><h2>Activity</h2><ul class="tl">${acts.map(a => `<li><div>${esc(a.act)}<br><span class="mut sm">${fmt(a.d)} · ${esc(a.who)}</span></div></li>`).join('') || '<li class="mut">No activity yet</li>'}</ul></section></div></div>`;
   }
 };
@@ -185,7 +188,7 @@ const mailTaken = (m, en) => S.dean.some(x => x.email === m && x.en !== en) || S
 function sendInvite(d) {
   const pw = 'Welcome@' + (1000 + Math.floor(Math.random() * 9000)), exp = day(14), again = !!d.inv;
   d.inv = { st: 'sent', pw, d: stamp(), exp, by: me().name, n: ((d.inv && d.inv.n) || 0) + 1 };
-  mail(d.name, 'Activate your student thesis portal account', `You have been enrolled for ${d.course} (${d.en}).\n\nSign in to the student thesis portal: ${new URL(LOGIN, location.href).href}\nEmail: ${d.email}\nTemporary password: ${pw}\n\nThe invitation is valid until ${fmt(exp)}. Submit your thesis protocol by ${fmt(d.subDue)}.`, d.en);
+  mail(d.name, 'Activate your student thesis portal account', `You have been enrolled for ${d.course} (${d.en}).\n\nSign in to the student thesis portal: ${new URL(LOGIN, location.href).href}\nEmail: ${d.email}\nTemporary password: ${pw}\n\nAfter you sign in, complete your registration. Keep a passport photo, a photo of your Aadhaar card, and your guide's name and email ready.\n\nThe invitation is valid until ${fmt(exp)}. Submit your thesis protocol by ${fmt(d.subDue)}.`, d.en);
   log(`Invitation ${again ? 'resent' : 'sent'} to ${d.name}`, d.en);
 }
 const mailOn = () => mailSetup.local || !!mailSetup.conf();
@@ -203,7 +206,12 @@ const ACT = {
   mailoff() { mailSetup.save(null); draw(); toast('Emails turned off in this browser'); },
   more() { shown += SIZE; listPage(); },
   invite(en) { const { d } = get(en); dlg(d.inv ? 'Resend invitation' : 'Send invitation', `${d.name} · ${en}`, F('email', 'Email', `<input id="email" name="email" type="email" autocomplete="off" value="${esc(d.email)}">`, 'The student signs in with this email.'), 'invite', en, d.inv ? 'Resend invitation' : 'Send invitation'); },
-  remind(en) { const { d, rec } = get(en); mail(d.name, 'Reminder: submit your thesis protocol', `Your thesis protocol is due by ${fmt(d.subDue)}. Please submit it on the portal, or ask for more time if you need it.`, rec); log('Protocol reminder sent', rec); done(`Reminder sent to ${d.name}`); },
+  aadhaar(en) { const { d, rec } = get(en), f = regFiles.get(en).aadhaar; if (!f) return; log(`Viewed Aadhaar photo of ${d.name}`, rec); save(); info('Aadhaar card photo', `<p class="mut sm">${esc(d.name)} · ${esc(en)}</p><img src="${esc(f.url)}" alt="Aadhaar card of ${esc(d.name)}" style="max-width:100%;max-height:60vh;object-fit:contain">`); },
+  remind(en) {
+    const { d, rec, th, reg } = get(en);
+    if (th && !reg) { mail(d.name, 'Reminder: complete your registration', 'Your registration on the student thesis portal is not complete. Please sign in, add your passport photo, Aadhaar card photo and guide details, and save the page.', rec); log('Registration reminder sent', rec); return done(`Reminder sent to ${d.name}`); }
+    mail(d.name, 'Reminder: submit your thesis protocol', `Your thesis protocol is due by ${fmt(d.subDue)}. Please submit it on the portal, or ask for more time if you need it.`, rec); log('Protocol reminder sent', rec); done(`Reminder sent to ${d.name}`);
+  },
   research(en) { const { d, th } = get(en); th.res = day(0); th.upd = day(0); mail(d.name, `Update on thesis ${th.id}`, 'Your protocol was sent to the Research section. A review committee is assigned next.', th.id); log('Protocol sent to the Research section', th.id); done('Sent to Research'); },
   sched(en) { const { d } = get(en); dlg('Schedule presentation', d.name, F('date', 'Date', `<input id="date" name="date" type="date" value="${day(7)}">`) + F('time', 'Time', '<input id="time" name="time" type="time" value="10:00">') + F('venue', 'Venue', '<input id="venue" name="venue" value="Seminar room 2, Academic block">'), 'sched', en, 'Schedule'); },
   out(en) { const { d, th } = get(en); dlg('Presentation outcome', `${d.name} · ${fmt(th.pres.d)}`, F('res', 'Outcome', '<select id="res" name="res"><option value="">Select</option><option>Approved</option><option>Approved with revisions</option><option>Present again</option></select>') + F('fc', 'Final comments', '<textarea id="fc" name="fc"></textarea>', 'Needed unless the protocol is approved without changes.'), 'out', en, 'Save outcome'); },
@@ -217,7 +225,7 @@ const ACT = {
   note(en) { const { d } = get(en); dlg('Comments', d.name, noteList(d) + F('t', 'New comment', '<textarea id="t" name="t"></textarea>') + '<label class="ck"><input type="checkbox" name="send"> <span>Also email this comment to the student</span></label>', 'note', en, 'Add comment'); },
   del(en) {
     const r = get(en); if (r.th && r.th.cert) return info('This student cannot be deleted', `<p>${esc(r.d.name)} has a completion certificate. Deleting the record would break its public verification.</p>`);
-    dlg('Delete student?', `${r.d.name} · ${en}`, `<p>This removes the student from the list${r.reg ? ', with their account, thesis record and uploaded files' : ''}. It cannot be undone.</p>`, 'del', en, 'Delete student', 'red');
+    dlg('Delete student?', `${r.d.name} · ${en}`, `<p>This removes the student from the list${r.th ? ', with their account, thesis record and uploaded files' : ''}. It cannot be undone.</p>`, 'del', en, 'Delete student', 'red');
   },
   sample() {
     const csv = [HEAD.map(h => h[0]), ['PG2026-0301', 'Dr. Asha Negi', 'asha.negi@student.example', '98370 10301', 'General Medicine', '2026 to 2029'], ['PG2026-0302', 'Dr. Rohit Bisht', 'rohit.bisht@student.example', '98370 10302', 'Paediatrics', '2026 to 2029']].map(r => r.join(',')).join('\r\n');
@@ -286,7 +294,7 @@ const FORM = {
   },
   due(f, en, v) { if (fail(f, !v.to || until(v.to) < 0 ? { to: 'Choose today or a later date' } : {})) return; const { d, rec } = get(en); d.subDue = v.to; mail(d.name, 'Your submission deadline has changed', `Please submit your thesis protocol by ${fmt(v.to)}.`, rec); log('Submission deadline changed to ' + fmt(v.to), rec); done('Deadline changed'); },
   note(f, en, v) { if (fail(f, v.t ? {} : { t: 'Write a comment' })) return; const { d, rec } = get(en); (d.notes ||= []).unshift({ t: v.t, by: me().name, d: stamp(), sent: !!v.send }); if (v.send) { mail(d.name, 'Comment from the Academic section', v.t, rec); log('Comment emailed to the student', rec); } else log('Comment added for ' + d.name, rec); done('Comment added'); },
-  del(f, en) { const { d } = get(en); S.dean = S.dean.filter(x => x.en !== en); S.acc = S.acc.filter(a => a.en !== en); S.th = S.th.filter(t => t.en !== en); log(`Student deleted: ${d.name} (${en})`); done(`${d.name} deleted`); },
+  del(f, en) { const { d } = get(en); S.dean = S.dean.filter(x => x.en !== en); S.acc = S.acc.filter(a => a.en !== en); S.th = S.th.filter(t => t.en !== en); regFiles.del(en); log(`Student deleted: ${d.name} (${en})`); done(`${d.name} deleted`); },
   add(f, _, v) {
     v.en = v.en.toUpperCase(); v.email = v.email.toLowerCase(); const e = rules(v); if (!v.due || until(v.due) < 0) e.due = 'Choose today or a later date'; if (fail(f, e)) return;
     const d = addStudent(v); log(`Student added: ${d.name} (${d.en})`, d.en); if (v.inv) sendInvite(d); save(); f.reset(); fresh(); draw(); v.inv ? invited1(d) : toast(`${d.name} added`);
