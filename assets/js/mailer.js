@@ -17,7 +17,7 @@ function address(S, m) {
   const th = (S.th || []).find(t => t.id === m.rec), d = (S.dean || []).find(x => x.en === (th ? th.en : m.rec) && x.name === m.to) || null;
   const of = x => x && ((S.acc || []).find(a => a.en === x.en) || {}).mail || x && x.email;
   const same = (S.dean || []).filter(x => x.name === m.to);
-  return of(d) || ((S.staff || []).find(s => s.name === m.to) || {}).email || (same.length === 1 ? of(same[0]) : '') || '';
+  return of(d) || ((S.staff || []).find(s => s.name === m.to) || {}).email || (th && th.regn && th.regn.guide === m.to ? th.regn.guideMail : '') || (same.length === 1 ? of(same[0]) : '') || '';
 }
 const added = (now, old, id) => { const had = new Set((old || []).map(id)), late = Date.now() - 6e4; return (now || []).filter(x => new Date(x.d) > late && !had.has(id(x))); };
 /* A mail problem must never stop the save that follows */

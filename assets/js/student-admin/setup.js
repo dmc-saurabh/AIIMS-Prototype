@@ -23,6 +23,17 @@ window.studentAdminSetup = S => {
   return S;
 };
 
+/* True while an invited student has signed in but not yet filled in the registration page */
+window.registrationDue = (d, th) => !!(d && d.inv && d.inv.st === 'accepted' && th && !th.regn && !th.docs.protocol.length);
+/* The passport photo and Aadhaar photo of a student, kept apart from the main record because they are large */
+const REG_FILES = 'thesis-reg-files-';
+window.regFiles = {
+  get: en => { try { return JSON.parse(localStorage.getItem(REG_FILES + en)) || {}; } catch { return {}; } },
+  set: (en, o) => { try { localStorage.setItem(REG_FILES + en, JSON.stringify(o)); return true; } catch { return false; } },
+  del: en => localStorage.removeItem(REG_FILES + en),
+  clear: () => Object.keys(localStorage).filter(k => k.startsWith(REG_FILES)).forEach(k => localStorage.removeItem(k))
+};
+
 /* The 12 stages of a protocol, worked out from the thesis record.
    Returns the current stage (0 = not submitted, 13 = all complete) and the stages that were not needed. */
 window.PROTOCOL_STAGES = ['Submitted', 'To Research', 'Reviewer assigned', 'Under review', 'Corrections required', 'Correction submitted', 'Approved', 'Presentation scheduled', 'Post-presentation corrections', 'Final protocol submitted', 'To IEC', 'IEC approved'];
