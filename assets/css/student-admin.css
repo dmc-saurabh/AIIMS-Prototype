@@ -20,7 +20,7 @@ a,button,input,select,textarea,.drop{transition:background-color .18s,border-col
 .av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--teal);font-size:13px;font-weight:600}
 
 #app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100%}
-#side{background:var(--soft);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+#side{scrollbar-width:none;background:var(--soft);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
 #side img{display:block;width:135px;height:auto;margin:0 0 16px 5px;filter:brightness(0)}@media(prefers-color-scheme:dark){#side img{filter:none}}
 #side h2{font-size:13px;color:var(--mut);padding:14px 10px 4px;font-weight:500}
 #side a{display:flex;align-items:center;gap:10px;min-height:42px;margin-bottom:2px;padding:5px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.2}

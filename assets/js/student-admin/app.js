@@ -188,7 +188,9 @@ function sendInvite(d) {
   mail(d.name, 'Activate your student thesis portal account', `You have been enrolled for ${d.course} (${d.en}).\n\nSign in to the student thesis portal: ${new URL(LOGIN, location.href).href}\nEmail: ${d.email}\nTemporary password: ${pw}\n\nThe invitation is valid until ${fmt(exp)}. Submit your thesis protocol by ${fmt(d.subDue)}.`, d.en);
   log(`Invitation ${again ? 'resent' : 'sent'} to ${d.name}`, d.en);
 }
-const invited1 = d => info('Invitation ready', `<p>${esc(d.name)} can now sign in on the student login page.</p><dl><dt>Email</dt><dd>${esc(d.email)}</dd><dt>Temporary password</dt><dd><b>${esc(d.inv.pw)}</b></dd><dt>Valid until</dt><dd>${fmt(d.inv.exp)}</dd></dl><p class="mut sm">These details are also in the invitation email. If the email could not be sent, share them yourself.</p>`);
+const mailOn = () => mailSetup.local || !!mailSetup.conf();
+const mailOff = '<p class="note hot"><span>Emails are off in this browser, so the student did not get this by email. <a href="email-setup.html">Open Email setup</a></span></p>';
+const invited1 = d => info('Invitation ready', `<p>${esc(d.name)} can now sign in on the student login page.</p><dl><dt>Email</dt><dd>${esc(d.email)}</dd><dt>Temporary password</dt><dd><b>${esc(d.inv.pw)}</b></dd><dt>Valid until</dt><dd>${fmt(d.inv.exp)}</dd></dl>${mailOn() ? `<p class="mut sm">These details are also emailed to ${esc(d.email)}.</p>` : mailOff}`);
 
 const approval = (en, k) => dlg(`Record ${k} approval`, get(en).d.name, F('no', 'Approval number', `<input id="no" name="no" autocomplete="off" value="${k}/${new Date().getFullYear()}/${esc(en.slice(-3))}">`) + F('on', 'Approved on', `<input id="on" name="on" type="date" value="${day(0)}">`), k.toLowerCase(), en, 'Save approval');
 const saveApproval = (f, en, v, k, next) => {
@@ -225,7 +227,7 @@ const ACT = {
     const ok = checkRows(BULK).filter(r => !r.err), inv = $('binv').checked;
     ok.forEach(({ v }) => { const d = addStudent(v); if (inv) sendInvite(d); });
     log(`${pl(ok.length, 'student')} added by bulk upload`); save(); BULK = null; draw();
-    $('prev').innerHTML = `<div class="note"><b>${pl(ok.length, 'student')} added${inv ? ' and invited' : ''}.</b><a href="all-students.html">Open all students</a></div>`;
+    $('prev').innerHTML = `<div class="note"><b>${pl(ok.length, 'student')} added${inv ? ' and invited' : ''}.</b><a href="all-students.html">Open all students</a></div>${inv && ok.length && !mailOn() ? mailOff.replace('the student did not get this by email', 'the students did not get their invitations') : ''}`;
   }
 };
 const course = n => S.m.depts.find(x => x.n === n).course;

@@ -29,7 +29,7 @@ function send(key, S) {
   if (!mails.length) added(S.audit, old.audit, a => [a.d, a.who, a.act].join('|')).filter(a => !QUIET.test(a.act)).forEach(a => mails.push({ name: '', to: '', subj: 'Portal activity: ' + a.act, body: `${a.act}\n\nBy: ${a.who}${a.role ? ` (${a.role})` : ''}\nRecord: ${a.rec || '—'}\nTime: ${new Date(a.d).toLocaleString('en-IN')}` }));
   if (!mails.length) return;
   const c = conf();
-  if (!HERE && !c) { if (location.protocol === 'file:' && !told) { told = true; say('Email not sent. Open Student admin, Email setup, or run "npm start" and use http://localhost:3000.', true); } return; }
+  if (!HERE && !c) { if (/\/student-admin\//.test(location.pathname)) say('Email not sent: emails are off in this browser. Turn them on in Email setup.', true); else if (location.protocol === 'file:' && !told) { told = true; say('Email not sent. Turn emails on in Student admin, Email setup.', true); } return; }
   post(mails, c).then(() => say(`${mails.length} email${mails.length === 1 ? '' : 's'} sent`), e => say('Email not sent: ' + e.message, true));
 }
 /* With a saved Google Apps Script address (server/google-apps-script.gs) emails go there; otherwise to the local server */
