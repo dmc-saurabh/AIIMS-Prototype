@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>All students · Student admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/css/student-admin.css">
+</head>
+<body data-page="all">
+<main>
+  <header class="band">
+    <div><h1>All students</h1><p>Every student on the Dean’s list.</p></div>
+    <div class="acts"><a class="btn" href="add-student.html">Add student</a><a class="btn alt" href="bulk-upload.html">Bulk upload</a></div>
+  </header>
+  <div class="wrap">
+    <div class="filt">
+      <div class="f"><label for="q">Search</label><input id="q" type="search" placeholder="Name, enrolment number or email"></div>
+      <div class="f"><label for="dep">Department</label><select id="dep"></select></div>
+      <p class="cnt mut" id="cnt" role="status"></p>
+    </div>
+    <div id="list"></div>
+  </div>
+</main>
+<script src="../assets/js/student-admin/setup.js"></script>
+<script src="../assets/js/student-admin/app.js"></script>
+</body>
+</html>

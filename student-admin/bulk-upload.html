@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bulk upload · Student admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/css/student-admin.css">
+</head>
+<body data-page="bulk">
+<main>
+  <header class="band">
+    <div><h1>Bulk upload</h1><p>Add many students from one Excel or CSV file.</p></div>
+  </header>
+  <div class="wrap">
+    <div class="two">
+      <label class="drop" id="drop"><input type="file" id="file" accept=".csv,.xlsx,.xls"><i id="dropic"></i><b>Choose a file or drop it here</b><span class="mut sm">Excel (.xlsx, .xls) or CSV, up to 5 MB</span></label>
+      <section class="sec"><h2>Columns in the first row</h2>
+        <dl><dt>Enrolment number</dt><dd>PG2026-0301</dd><dt>Name</dt><dd>Full name</dd><dt>Email</dt><dd>Used to sign in</dd><dt>Mobile</dt><dd>Optional</dd><dt>Department</dt><dd>As in the department list</dd><dt>Batch</dt><dd>2026 to 2029</dd></dl>
+        <div><button type="button" class="btn alt sm" data-act="sample">Download a sample file</button></div></section>
+    </div>
+    <div class="stk" id="prev" aria-live="polite"></div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="../assets/js/student-admin/setup.js"></script>
+<script src="../assets/js/student-admin/app.js"></script>
+</body>
+</html>

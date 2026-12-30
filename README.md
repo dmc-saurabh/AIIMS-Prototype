@@ -6,6 +6,7 @@ Module 1, Student Thesis Management, and Module 2, Faculty Research (R-MID). Sta
 |---|---|
 | `index.html` | Landing page with links to both apps |
 | `student/` | Student portal (registration, submission, review answers, reports, final thesis, certificate) |
+| `student-admin/` | Student admin (Dean Academics): student lists, protocol deadlines, extension requests, add student and bulk upload. One HTML page per section, opened from the student sign-in page |
 | `admin/` | Staff console for both modules (switch between them in the sidebar) |
 | `verify/?c=R4PX-7KQM` | Public certificate verification for project and thesis certificates |
 | `student/#verify/K7Q2-M9XD` | Thesis certificate verification inside the student portal |
@@ -35,7 +36,7 @@ Staff: password `admin123`, one-time code `246810`.
 
 Every committee member and guide also has a login, for example `priya.sethi@aiims.example`.
 
-Student: `student@hospital.example` / `thesis123`. Password reset code `112233`.
+Student: `student@hospital.example` / `thesis123`. Student admin, same sign-in page: `admin@hospital.example` / `admin123`. Password reset code `112233`.
 
 ## Staff console features
 

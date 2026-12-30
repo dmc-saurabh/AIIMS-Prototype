@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dean Academics · Student admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/css/student-admin.css">
+</head>
+<body data-page="home">
+<main>
+  <header class="band">
+    <div><h1 id="lead">Overview</h1><p>Registrations, protocols and extension requests of all students.</p></div>
+    <div class="acts"><a class="btn" href="add-student.html">Add student</a><a class="btn alt" href="bulk-upload.html">Bulk upload</a></div>
+  </header>
+  <div class="wrap">
+    <nav class="tiles" id="tiles" aria-label="Student lists"></nav>
+    <div class="two">
+      <section class="sec"><div class="hd"><h2>Waiting for you</h2><a href="protocols-submitted.html" id="more" hidden></a></div><ul class="rows" id="todo"></ul></section>
+      <section class="sec"><div class="hd"><h2>Next protocol deadlines</h2><a href="protocols-pending.html">See all</a></div><ul class="rows" id="soon"></ul></section>
+    </div>
+  </div>
+</main>
+<script src="../assets/js/student-admin/setup.js"></script>
+<script src="../assets/js/student-admin/app.js"></script>
+</body>
+</html>

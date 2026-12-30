@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add student · Student admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/css/student-admin.css">
+</head>
+<body data-page="add">
+<main>
+  <header class="band">
+    <div><h1>Add student</h1><p>The student joins the Dean’s list and can sign in with the invitation.</p></div>
+  </header>
+  <div class="wrap">
+    <form data-form="add" novalidate>
+      <section class="fs"><div><h2>Student</h2><p class="mut sm">Who is joining the list.</p></div><div class="fgrid">
+        <div class="f"><label for="en">Enrolment number</label><input id="en" name="en" type="text" autocomplete="off"><span class="mut sm">The next free number is filled in.</span></div>
+        <div class="f"><label for="name">Full name</label><input id="name" name="name" type="text" autocomplete="off"></div>
+        <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="off"><span class="mut sm">The student signs in with this email.</span></div>
+        <div class="f"><label for="phone">Mobile <span class="mut">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="off"></div>
+      </div></section>
+      <section class="fs"><div><h2>Course and deadline</h2><p class="mut sm">The course is set from the department.</p></div><div class="fgrid">
+        <div class="f"><label for="dept">Department</label><select id="dept" name="dept"></select></div>
+        <div class="f"><label for="batch">Batch</label><input id="batch" name="batch" type="text" autocomplete="off"></div>
+        <div class="f"><label for="due">Protocol submission deadline</label><input id="due" name="due" type="date" autocomplete="off"></div>
+      </div></section>
+      <section class="fs"><div><h2>Invitation</h2></div><div class="stk"><label class="ck"><input type="checkbox" name="inv" checked> <span>Send an invitation with a temporary password</span></label>
+      <button class="btn">Add student</button></div></section>
+    </form>
+  </div>
+</main>
+<script src="../assets/js/student-admin/setup.js"></script>
+<script src="../assets/js/student-admin/app.js"></script>
+</body>
+</html>
