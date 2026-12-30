@@ -33,7 +33,8 @@ function send(key, S) {
   post(mails, c).then(() => say(`${mails.length} email${mails.length === 1 ? '' : 's'} sent`), e => say('Email not sent: ' + e.message, true));
 }
 /* With a saved Google Apps Script address (server/google-apps-script.gs) emails go there; otherwise to the local server */
-async function post(mails, c) {
+async function post(list, c) {
+  const mails = list.map(m => ({ ...m, html: mailTemplate(m.subj, m.body) }));
   const body = JSON.stringify(c ? { key: c.key, mails } : { mails }); let o;
   try { o = await (await fetch(c ? c.url : '/api/mail', { method: 'POST', headers: { 'Content-Type': c ? 'text/plain' : 'application/json' }, body, keepalive: body.length < 3e4 })).json(); }
   catch { throw new Error(c ? 'the mail script did not answer. Check the web app URL and that access is set to Anyone.' : 'the mail server is not running. Run "npm start".'); }

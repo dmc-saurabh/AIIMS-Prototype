@@ -16,24 +16,29 @@ const LIMIT = 100, WINDOW = 10 * 60e3; let sentAt = [];
 const isMail = a => typeof a === 'string' && a.length < 200 && /^[^\s@<>,;:"()]+@[^\s@<>,;:"()]+\.[^\s@<>,;:"()]+$/.test(a);
 const isDemo = a => /(^|\.)(example|test|invalid|localhost)$|(^|\.)example\.(com|org|net)$/i.test(a.split('@')[1]);
 const text = (v, n) => String(v ?? '').slice(0, n);
-async function deliver(to, subject, body) {
+const esc = v => v.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const page = h => h ? '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#eef6f5">' + h + '</body></html>' : undefined;
+const who = x => x.name ? `For: ${x.name}${x.to ? ` <${text(x.to, 200)}>` : ''}` : '';
+const note = x => who(x) && `<p style="margin:0;padding:16px 12px 0;text-align:center;font:14px Arial,sans-serif;color:#4a6265">${esc(who(x))}</p>`;
+async function deliver(to, subject, body, html) {
   sentAt = sentAt.filter(t => t > Date.now() - WINDOW);
   if (sentAt.length >= LIMIT) throw new Error(`Limit of ${LIMIT} emails in 10 minutes reached`);
   sentAt.push(Date.now());
-  await smtp.sendMail({ from: { name: 'AIIMS Rishikesh Research Portal', address: EMAIL_USER }, to, subject: subject.replace(/\s+/g, ' '), text: body });
+  await smtp.sendMail({ from: { name: 'AIIMS Rishikesh Research Portal', address: EMAIL_USER }, to, subject: subject.replace(/\s+/g, ' '), text: body, html: page(html) });
 }
 /* Real addresses get their own mail. Sample addresses cannot receive mail, so theirs go to ADMIN_EMAIL, together in one mail. */
 async function handle(list) {
   const out = { sent: 0, admin: 0, failed: 0, error: '' }, demo = [], jobs = [];
   const run = (n, key, ...a) => jobs.push(deliver(...a).then(() => { out[key] += n; }, e => { out.failed += n; out.error = e.message; console.error('Not sent:', e.message); }));
   for (const m of list) {
-    const x = { name: text(m.name, 120), to: m.to, subj: text(m.subj, 200) || 'Update', body: text(m.body, 8000) };
-    isMail(x.to) && !isDemo(x.to) ? run(1, 'sent', x.to, x.subj, x.body) : demo.push(x);
+    const x = { name: text(m.name, 120), to: m.to, subj: text(m.subj, 200) || 'Update', body: text(m.body, 8000), html: text(m.html, 40000) };
+    isMail(x.to) && !isDemo(x.to) ? run(1, 'sent', x.to, x.subj, x.body, x.html) : demo.push(x);
   }
   if (demo.length) {
     const one = demo.length === 1;
     run(demo.length, 'admin', ADMIN_EMAIL, one ? demo[0].subj : `${demo[0].subj} (+${demo.length - 1} more)`,
-      demo.map(x => (x.name ? `For: ${x.name}${x.to ? ` <${text(x.to, 200)}>` : ''}\n` : '') + (one ? '' : `Subject: ${x.subj}\n`) + `\n${x.body}`).join('\n\n----------------------------------------\n\n'));
+      demo.map(x => (who(x) && who(x) + '\n') + (one ? '' : `Subject: ${x.subj}\n`) + `\n${x.body}`).join('\n\n----------------------------------------\n\n'),
+      demo.every(x => x.html) ? demo.map(x => note(x) + x.html).join('') : '');
   }
   await Promise.all(jobs); console.log(new Date().toLocaleTimeString(), JSON.stringify(out)); return out;
 }
@@ -61,7 +66,7 @@ http.createServer((req, res) => {
   /* Only the portal pages themselves may send, never another website open in the browser */
   if (req.method !== 'POST' || !HOSTS.some(h => req.headers.origin === 'http://' + h)) return json(res, 403, { error: 'Not allowed' });
   let s = '', big = false; req.setEncoding('utf8');
-  req.on('data', d => { if (!big && (s += d).length > 1e6) { big = true; json(res, 413, { error: 'Too large' }); } });
+  req.on('data', d => { if (!big && (s += d).length > 5e6) { big = true; json(res, 413, { error: 'Too large' }); } });
   req.on('end', () => {
     if (big) return; let L; try { L = JSON.parse(s).mails; } catch { }
     if (!Array.isArray(L) || !L.length || L.length > 500 || L.some(m => !m || typeof m !== 'object')) return json(res, 400, { error: 'No emails given' });

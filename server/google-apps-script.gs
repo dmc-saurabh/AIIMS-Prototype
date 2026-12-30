@@ -23,21 +23,25 @@ function doPost(e) {
     if (!Array.isArray(q.mails) || !q.mails.length || q.mails.length > 500) return reply({ error: 'No emails given' });
     var demo = [], admin = p.getProperty('ADMIN');
     q.mails.forEach(function (m) {
-      var x = { name: text(m.name, 120), to: text(m.to, 200), subj: text(m.subj, 200).replace(/\s+/g, ' ') || 'Update', body: text(m.body, 8000) };
-      if (real(x.to)) deliver(out, 'sent', 1, x.to, x.subj, x.body); else demo.push(x);
+      var x = { name: text(m.name, 120), to: text(m.to, 200), subj: text(m.subj, 200).replace(/\s+/g, ' ') || 'Update', body: text(m.body, 8000), html: text(m.html, 40000) };
+      if (real(x.to)) deliver(out, 'sent', 1, x.to, x.subj, x.body, x.html); else demo.push(x);
     });
     /* Sample addresses cannot receive mail: theirs go to the owner, together in one mail */
     if (demo.length) {
       var one = demo.length === 1;
       deliver(out, 'admin', demo.length, admin, demo[0].subj + (one ? '' : ' (+' + (demo.length - 1) + ' more)'), demo.map(function (x) {
-        return (x.name ? 'For: ' + x.name + (x.to ? ' <' + x.to + '>' : '') + '\n' : '') + (one ? '' : 'Subject: ' + x.subj + '\n') + '\n' + x.body;
-      }).join('\n\n----------------------------------------\n\n'));
+        return (who(x) && who(x) + '\n') + (one ? '' : 'Subject: ' + x.subj + '\n') + '\n' + x.body;
+      }).join('\n\n----------------------------------------\n\n'),
+        demo.every(function (x) { return x.html; }) ? demo.map(function (x) { return note(x) + x.html; }).join('') : '');
     }
   } catch (err) { out.error = String(err.message || err); }
   return reply(out);
 }
-function deliver(out, kind, n, to, subj, body) {
-  try { count(); MailApp.sendEmail(to, subj, body, { name: 'AIIMS Rishikesh Research Portal' }); out[kind] += n; }
+function who(x) { return x.name ? 'For: ' + x.name + (x.to ? ' <' + x.to + '>' : '') : ''; }
+function note(x) { return who(x) && '<p style="margin:0;padding:16px 12px 0;text-align:center;font:14px Arial,sans-serif;color:#4a6265">' + who(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</p>'; }
+function deliver(out, kind, n, to, subj, body, html) {
+  try { count(); var o = { name: 'AIIMS Rishikesh Research Portal' }; if (html) o.htmlBody = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#eef6f5">' + html + '</body></html>';
+    MailApp.sendEmail(to, subj, body, o); out[kind] += n; }
   catch (err) { out.failed += n; out.error = String(err.message || err); }
 }
 function count() {

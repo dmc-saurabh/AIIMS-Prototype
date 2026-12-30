@@ -49,7 +49,7 @@ The portals send real emails when they run through the small local server:
 - Every email a portal writes to its outbox is sent to that person. Sample addresses ending in `.example` cannot receive mail, so theirs go to `ADMIN_EMAIL`.
 - An action that has no email of its own (for example, a deleted student) is reported to `ADMIN_EMAIL`. Sign-ins, sign-outs and views are not reported.
 - At most 100 emails are sent in 10 minutes. Data in the browser is kept per address, so `localhost:3000` starts with fresh sample data.
-- On GitHub Pages, emails go through a Google Apps Script instead. Follow the steps in `server/google-apps-script.gs`, then enter its URL and key under Student admin → Email setup. They are kept in that browser only, because the site is public; never commit the key.
+- On GitHub Pages, emails go through a Google Apps Script instead. Follow the steps in `server/google-apps-script.gs`, then enter its URL and key under Student admin → Email setup. They are kept in that browser only, because the site is public; never commit the key. After a change to the script, paste it again and choose Deploy → Manage deployments → Edit → New version.
 - The local server has no sign-in and only listens on your own computer; add authentication before hosting it.
 
 ## Staff console features
@@ -96,6 +96,7 @@ Push to GitHub, then Settings → Pages → deploy from the `main` branch, root 
 ```
 assets/css/admin.css        theme and components
 server/server.js            local web server that sends the emails
+assets/js/mail-template.js  design of the emails
 assets/js/mailer.js         hands new outbox emails to the server
 assets/js/core.js           helpers, state, permissions, export
 assets/js/data.js           sample data, default roles and users
