@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Email setup · Student admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/css/student-admin.css">
+</head>
+<body data-page="mail">
+<main>
+  <header class="band">
+    <div><h1>Email setup</h1><p>Send the portal emails from your Google account.</p></div>
+  </header>
+  <div class="wrap">
+    <div class="two">
+      <section class="sec"><div class="hd"><h2>Connection</h2><span id="mst"></span></div>
+        <form class="stk" data-form="mail" novalidate>
+          <div class="f"><label for="url">Web app URL</label><input id="url" name="url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+          <div class="f"><label for="key">Key</label><input id="key" name="key" type="password" autocomplete="off"><span class="mut sm">Saved in this browser only. Do this once in every browser that should send emails.</span></div>
+          <div class="acts"><button class="btn">Save and send a test</button><button type="button" class="btn alt" id="moff" data-act="mailoff" hidden>Turn off</button></div>
+        </form></section>
+      <section class="sec"><h2>One-time setup in Google</h2>
+        <ol class="steps"><li>Open <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> and start a new project.</li><li>Replace its code with <a href="https://raw.githubusercontent.com/dmc-saurabh/AIIMS-Prototype/main/server/google-apps-script.gs" target="_blank" rel="noopener">this script</a> and save.</li><li>Choose the function “setup”, press Run and allow access. Copy the key from the log.</li><li>Choose Deploy, New deployment, Web app. Execute as: Me. Who has access: Anyone.</li><li>Copy the web app URL and paste both here.</li></ol></section>
+    </div>
+  </div>
+</main>
+<script src="../assets/js/mailer.js"></script>
+<script src="../assets/js/student-admin/setup.js"></script>
+<script src="../assets/js/student-admin/app.js"></script>
+</body>
+</html>

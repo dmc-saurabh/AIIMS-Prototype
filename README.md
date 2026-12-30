@@ -38,6 +38,20 @@ Every committee member and guide also has a login, for example `priya.sethi@aiim
 
 Student: `student@hospital.example` / `thesis123`. Student admin, same sign-in page: `admin@hospital.example` / `admin123`. Password reset code `112233`.
 
+## Sending real emails
+
+The portals send real emails when they run through the small local server:
+
+1. Install Node.js 20.12 or later and run `npm install` once.
+2. Copy `.env.example` to `.env` and fill in the mail account (for Gmail, an app password). `.env` is ignored by Git; never commit it.
+3. Run `npm start` and open `http://localhost:3000`.
+
+- Every email a portal writes to its outbox is sent to that person. Sample addresses ending in `.example` cannot receive mail, so theirs go to `ADMIN_EMAIL`.
+- An action that has no email of its own (for example, a deleted student) is reported to `ADMIN_EMAIL`. Sign-ins, sign-outs and views are not reported.
+- At most 100 emails are sent in 10 minutes. Data in the browser is kept per address, so `localhost:3000` starts with fresh sample data.
+- On GitHub Pages, emails go through a Google Apps Script instead. Follow the steps in `server/google-apps-script.gs`, then enter its URL and key under Student admin → Email setup. They are kept in that browser only, because the site is public; never commit the key.
+- The local server has no sign-in and only listens on your own computer; add authentication before hosting it.
+
 ## Staff console features
 
 - **Student enrolment**: enrol students one by one or from Excel (enrolment number, name, email, mobile, department, batch). Each student gets an invitation email with a temporary password, valid 14 days. The enrolment page shows all, active and inactive students; resend an invitation from Edit. The student signs in to the student portal with that email and the temporary password and lands straight on the dashboard, where an "Initial account setup" card asks them to change the temporary password and complete their profile (mobile, date of birth, gender, medical council registration, address, emergency contact). Both can be changed any time later under My profile.
@@ -81,6 +95,8 @@ Push to GitHub, then Settings → Pages → deploy from the `main` branch, root 
 
 ```
 assets/css/admin.css        theme and components
+server/server.js            local web server that sends the emails
+assets/js/mailer.js         hands new outbox emails to the server
 assets/js/core.js           helpers, state, permissions, export
 assets/js/data.js           sample data, default roles and users
 assets/js/workflow.js       every workflow transition, action queue, reminders

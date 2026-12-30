@@ -92,3 +92,5 @@ dialog form,dialog .stk{display:grid;gap:16px;justify-items:stretch}
 #who{display:none}.filt{border-bottom:1px solid var(--line);border-radius:12px;margin-bottom:14px}.filt .f,.filt .f:first-child{flex:1 1 100%;max-width:none}.filt .cnt{margin:0}
 .tw{border:0;background:none;box-shadow:none;overflow:visible}table,tbody,tr,td{display:block}thead{display:none}tr,tr:last-child{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin-bottom:14px}td,:is(th,td):first-child,:is(th,td):last-child{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:9px 0;align-items:center}td:last-child{border-bottom:0}td .del{margin-left:-9px}td::before{content:attr(data-l);color:var(--mut);font-size:13.5px}td[data-l=Student]{display:block}td[data-l=Student]::before{display:none}td.empty{display:block;padding:28px 0}td.empty::before{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.steps{list-style:decimal;padding-left:20px;display:grid;gap:10px;padding-bottom:10px}.steps li::marker{color:var(--teal);font-weight:600}

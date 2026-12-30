@@ -42,7 +42,7 @@ window.A = window.A || {};
     A.ensure(A.S);
     A.save();
   };
-  A.save = () => { try { localStorage.setItem(A.KEY, JSON.stringify(A.S)); } catch (e) { console.warn('Could not save', e); } };
+  A.save = () => { try { window.mailOut?.(A.KEY, A.S); localStorage.setItem(A.KEY, JSON.stringify(A.S)); } catch (e) { console.warn('Could not save', e); } };
 
   /* ---------- Session ---------- */
   A.me = () => {

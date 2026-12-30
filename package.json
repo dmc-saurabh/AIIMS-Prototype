@@ -1,0 +1,15 @@
+{
+  "name": "aiims-research-portal-prototype",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static prototype with a small local server that sends its emails",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "nodemailer": "^11.4.1"
+  }
+}

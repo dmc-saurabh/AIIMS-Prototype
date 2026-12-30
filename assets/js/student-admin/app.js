@@ -18,7 +18,7 @@ const mailOk = m => /^\S+@\S+\.\S+$/.test(m);
 /* ---------- State ---------- */
 let S;
 const read = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); return o && o.v === 2 && o.th ? studentAdminSetup(o) : null; } catch { return null; } };
-const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const save = () => { mailOut(KEY, S); localStorage.setItem(KEY, JSON.stringify(S)); };
 S = read();
 const me = () => S && S.acc.find(a => a.role === 'admin' && a.mail === localStorage.getItem(SES));
 if (!me()) { location.replace(LOGIN); return; }
@@ -55,6 +55,7 @@ const IC = {
   reg: 'M10 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c0-3.600 3-6 7-6 1.300 0 2.500.3 3.500.7M15 18.500l2 2 4-4.500', sub: 'M13 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8zM13 3v5h5M9.500 14.500l2 2 3.500-4',
   pend: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.500V12l3 2', ret: 'M9 14l-5-5 5-5M4 9h10a6 6 0 0 1 0 12h-3', ext: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M12 13v4M10 15h4',
   add: 'M10 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c0-3.600 3-6 7-6 1.500 0 2.800.3 4 .9M18 15v6M15 18h6', bulk: 'M12 16V4M7.500 8.500L12 4l4.500 4.500M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',
+  mail: 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM3.5 7.5l8.500 6 8.500-6',
   note: 'M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z', file: 'M13 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8zM13 3v5h5'
 };
 const ini = n => esc(n.replace(/^(Dr|Prof|Mr|Ms|Mrs)\.?\s+/i, '').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase());
@@ -124,6 +125,7 @@ const PAGES = {
     $('soon').innerHTML = L.filter(r => !r.sub).sort((a, b) => a.d.subDue < b.d.subDue ? -1 : 1).slice(0, 6).map(r => { const n = until(r.d.subDue); return `<li>${person(r, esc(r.d.dept))}<span class="left">${fmt(r.d.subDue)}<br><span class="${n < 0 ? 'bad' : 'mut'}">${n < 0 ? pl(-n, 'day') + ' overdue' : pl(n, 'day') + ' left'}</span></span></li>`; }).join('') || '<li class="mut">Every student has submitted a protocol.</li>';
   },
   add() { },
+  mail() { const c = mailSetup.conf(); $('mst').innerHTML = c ? chip('On in this browser', 'ok') : mailSetup.local ? chip('Local mail server', 'ok') : chip('Off', 'hot'); $('moff').hidden = !c; },
   bulk() { },
   student() {
     const d = S.dean.find(x => x.en === new URLSearchParams(location.search).get('en'));
@@ -144,7 +146,7 @@ const PAGES = {
 const noteList = d => `<ul class="rows">${(d.notes || []).map(n => `<li><div>${esc(n.t)}<br><span class="mut sm">${fmt(n.d)} · ${esc(n.by)}${n.sent ? ' · emailed to the student' : ''}</span></div></li>`).join('') || '<li class="mut">No comments yet</li>'}</ul>`;
 
 /* ---------- Shell ---------- */
-const NAV = [['home', 'Overview', 'index.html'], ...Object.entries(LISTS).map(([k, v]) => [k, v[0], v[1]]), 'Add students', ['add', 'Add student', 'add-student.html'], ['bulk', 'Bulk upload', 'bulk-upload.html']];
+const NAV = [['home', 'Overview', 'index.html'], ...Object.entries(LISTS).map(([k, v]) => [k, v[0], v[1]]), 'Add students', ['add', 'Add student', 'add-student.html'], ['bulk', 'Bulk upload', 'bulk-upload.html'], 'Settings', ['mail', 'Email setup', 'email-setup.html']];
 /* Side menu: icons only or full. The choice is kept for every page; small screens use the drawer instead. */
 const MINI = 'student-admin-menu', wide = matchMedia('(min-width:1101px)');
 function menuState() {
@@ -186,7 +188,7 @@ function sendInvite(d) {
   mail(d.name, 'Activate your student thesis portal account', `You have been enrolled for ${d.course} (${d.en}).\n\nSign in to the student thesis portal: ${new URL(LOGIN, location.href).href}\nEmail: ${d.email}\nTemporary password: ${pw}\n\nThe invitation is valid until ${fmt(exp)}. Submit your thesis protocol by ${fmt(d.subDue)}.`, d.en);
   log(`Invitation ${again ? 'resent' : 'sent'} to ${d.name}`, d.en);
 }
-const invited1 = d => info('Invitation ready', `<p>${esc(d.name)} can now sign in on the student login page.</p><dl><dt>Email</dt><dd>${esc(d.email)}</dd><dt>Temporary password</dt><dd><b>${esc(d.inv.pw)}</b></dd><dt>Valid until</dt><dd>${fmt(d.inv.exp)}</dd></dl><p class="mut sm">Prototype: no real email is sent, so share these details yourself.</p>`);
+const invited1 = d => info('Invitation ready', `<p>${esc(d.name)} can now sign in on the student login page.</p><dl><dt>Email</dt><dd>${esc(d.email)}</dd><dt>Temporary password</dt><dd><b>${esc(d.inv.pw)}</b></dd><dt>Valid until</dt><dd>${fmt(d.inv.exp)}</dd></dl><p class="mut sm">These details are also in the invitation email. If the email could not be sent, share them yourself.</p>`);
 
 const approval = (en, k) => dlg(`Record ${k} approval`, get(en).d.name, F('no', 'Approval number', `<input id="no" name="no" autocomplete="off" value="${k}/${new Date().getFullYear()}/${esc(en.slice(-3))}">`) + F('on', 'Approved on', `<input id="on" name="on" type="date" value="${day(0)}">`), k.toLowerCase(), en, 'Save approval');
 const saveApproval = (f, en, v, k, next) => {
@@ -196,6 +198,7 @@ const saveApproval = (f, en, v, k, next) => {
 };
 const ACT = {
   close() { $('dlg').close(); },
+  mailoff() { mailSetup.save(null); draw(); toast('Emails turned off in this browser'); },
   more() { shown += SIZE; listPage(); },
   invite(en) { const { d } = get(en); dlg(d.inv ? 'Resend invitation' : 'Send invitation', `${d.name} · ${en}`, F('email', 'Email', `<input id="email" name="email" type="email" autocomplete="off" value="${esc(d.email)}">`, 'The student signs in with this email.'), 'invite', en, d.inv ? 'Resend invitation' : 'Send invitation'); },
   remind(en) { const { d, rec } = get(en); mail(d.name, 'Reminder: submit your thesis protocol', `Your thesis protocol is due by ${fmt(d.subDue)}. Please submit it on the portal, or ask for more time if you need it.`, rec); log('Protocol reminder sent', rec); done(`Reminder sent to ${d.name}`); },
@@ -240,6 +243,13 @@ function rules(v) {
 }
 const vals = f => Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, String(v).trim()]));
 const FORM = {
+  async mail(f, _, v) {
+    if (fail(f, { ...(mailSetup.valid(v.url) ? {} : { url: 'Paste the web app URL. It starts with https://script.google.com and ends with /exec' }), ...(v.key ? {} : { key: 'Paste the key from the script log' }) })) return;
+    const b = f.querySelector('.btn'), c = { url: v.url, key: v.key }; b.disabled = true; b.textContent = 'Sending a test…';
+    try { await mailSetup.test(c); mailSetup.save(c); f.reset(); draw(); toast('Test email sent. Emails are now on in this browser.'); }
+    catch (e) { fail(f, { [/key/i.test(e.message) ? 'key' : 'url']: 'Not saved: ' + e.message }); }
+    b.disabled = false; b.textContent = 'Save and send a test';
+  },
   invite(f, en, v) { const { d } = get(en), m = v.email.toLowerCase(); if (fail(f, !mailOk(m) ? { email: 'Enter a valid email' } : mailTaken(m, en) ? { email: 'This email is already used' } : {})) return; d.email = m; sendInvite(d); save(); draw(); invited1(d); },
   assign(f, en, v) {
     if (fail(f, v.com ? {} : { com: 'Choose a committee' })) return; const { th, nv, d } = get(en);
@@ -273,7 +283,7 @@ const FORM = {
     mail(d.name, yes ? 'Your extension was approved' : 'Your extension was declined', `${yes ? 'Your new submission deadline is' : 'Your submission deadline stays'} ${fmt(d.subDue)}.${v.msg ? '\n\n' + v.msg : ''}`, rec); log(yes ? 'Extension approved, new deadline ' + fmt(d.subDue) : 'Extension declined', rec); done(yes ? 'Extension approved' : 'Extension declined');
   },
   due(f, en, v) { if (fail(f, !v.to || until(v.to) < 0 ? { to: 'Choose today or a later date' } : {})) return; const { d, rec } = get(en); d.subDue = v.to; mail(d.name, 'Your submission deadline has changed', `Please submit your thesis protocol by ${fmt(v.to)}.`, rec); log('Submission deadline changed to ' + fmt(v.to), rec); done('Deadline changed'); },
-  note(f, en, v) { if (fail(f, v.t ? {} : { t: 'Write a comment' })) return; const { d, rec } = get(en); (d.notes ||= []).unshift({ t: v.t, by: me().name, d: stamp(), sent: !!v.send }); if (v.send) { mail(d.name, 'Comment from the Academic section', v.t, rec); log('Comment emailed to the student', rec); } done('Comment added'); },
+  note(f, en, v) { if (fail(f, v.t ? {} : { t: 'Write a comment' })) return; const { d, rec } = get(en); (d.notes ||= []).unshift({ t: v.t, by: me().name, d: stamp(), sent: !!v.send }); if (v.send) { mail(d.name, 'Comment from the Academic section', v.t, rec); log('Comment emailed to the student', rec); } else log('Comment added for ' + d.name, rec); done('Comment added'); },
   del(f, en) { const { d } = get(en); S.dean = S.dean.filter(x => x.en !== en); S.acc = S.acc.filter(a => a.en !== en); S.th = S.th.filter(t => t.en !== en); log(`Student deleted: ${d.name} (${en})`); done(`${d.name} deleted`); },
   add(f, _, v) {
     v.en = v.en.toUpperCase(); v.email = v.email.toLowerCase(); const e = rules(v); if (!v.due || until(v.due) < 0) e.due = 'Choose today or a later date'; if (fail(f, e)) return;

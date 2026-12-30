@@ -158,6 +158,7 @@ dialog{width:min(560px,calc(100vw - 32px));max-height:88vh;border:0;border-radiu
 <div id="toast" role="status"></div>
 <div id="printarea"></div>
 
+<script src="../assets/js/mailer.js"></script>
 <script src="../assets/js/student-admin/setup.js"></script>
 <script>
 {
@@ -286,7 +287,7 @@ function seed(){
 
 /* ---------- State and helpers ---------- */
 let S,errs={},pend={},au='in',pa={},pf={},pe=0,ACTOR=null,AF={tile:'',dept:'',com:'',q:''},AQ='',TP=0,MT='depts',IM=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const save=()=>{try{mailOut(KEY,S);localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const U=()=>S.acc.find(a=>a.mail===S.u);
 const profOk=u=>!!(u&&u.phone&&u.dob&&u.gender&&u.mreg&&u.addr&&(u.emgN||u.emg));
 const setupCard=u=>{if(!u||(!u.tmp&&profOk(u)))return'';const st=[[!u.tmp,'Change your temporary password','Choose your own password so only you can sign in.'],[profOk(u),'Complete your profile','Mobile, date of birth, medical council registration, address and emergency contact.']],done=st.filter(x=>x[0]).length;
