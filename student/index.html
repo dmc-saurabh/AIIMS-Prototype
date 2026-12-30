@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Student thesis portal</title>
 <meta name="claude:search" content="Clickable prototype of a hospital PG thesis management system (Module 1). Students register with an enrolment number, submit a protocol and presentation, go through confidential committee review, presentation, revisions, RRB and IEC approval, progress reports, final submission with hard-copy receipt and a QR-verified completion certificate. Guide, reviewer and administrator logins with dashboards, master data, bulk import, email templates, reminders and an audit log.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#071719);--soft:light-dark(#e6f4f2,#0f282b);--ink:light-dark(#0c2427,#e6f2f1);--mut:light-dark(#4a6265,#a3bbbc);--line:light-dark(#c3dad8,#28474a);--teal:light-dark(#00636a,#5fd0c8);--on:light-dark(#fff,#04191b);--band:light-dark(#00585f,#003c42);--hot:light-dark(#c8321f,#ff8a76);--hotbg:light-dark(#ffe6e1,#40201b)}
@@ -30,40 +30,30 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 <body>
 
 <style>
-#login{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:100%}
-#login .art{background:#bfe3df;overflow:hidden;position:relative}
-#login .art svg{position:absolute;inset:0;width:100%;height:100%}
-#lf{align-self:center;justify-self:center;width:min(420px,100%);padding:32px 20px;display:grid;gap:16px}
+#login{font-family:Figtree,Hind,system-ui,sans-serif;font-size:16px;line-height:1.5;display:grid;grid-template-columns:minmax(0,1fr);min-height:100%;color:#fff}.say,#login #lf{grid-area:1/1}.say>div{max-width:calc(50vw - 175px - clamp(24px,3vw,48px) - 24px)}
+#login .art{position:fixed;inset:0;background:#00282c}#login .art>video{width:100%;height:100%;object-fit:cover;display:block}#login .art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgb(0 24 27/.62),rgb(0 24 27/.5) 45%,rgb(0 24 27/.86))}
+.say{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(24px,3vw,48px)}
+.dm{width:clamp(200px,17vw,240px);height:auto;margin-left:-5px}
+.say h2{font-size:clamp(32px,3.5vw,54px);line-height:1.1;font-weight:600;letter-spacing:-.025em;max-width:14em;text-wrap:balance}.say p{margin-top:12px;font-size:clamp(16px,1.35vw,19px);line-height:1.5;max-width:30em;text-wrap:balance}
+#login #lf{--ink:#fff;--mut:#d3e6e5;--teal:#a5f3ea;--on:#00282c;--hot:#ffb9ad;--line:rgb(255 255 255/.45);--soft:rgb(255 255 255/.12);--bg:transparent;color-scheme:dark;position:relative;align-self:center;justify-self:center;width:min(350px,100% - 40px);margin:20px 0;padding:24px;display:grid;gap:12px;background:rgb(0 32 36/.2);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);border:1px solid rgb(255 255 255/.28);border-radius:20px}
+#lf h1{font-size:24px;line-height:1.2;letter-spacing:-.02em}#lf{font-size:15px}#lf .sm{font-size:14px}#lf label{font-size:14.5px}
+#lf .f{gap:6px}#lf .f input:not([type=checkbox]){background:rgb(255 255 255/.05)}#lf .f input{min-height:44px;padding-inline:16px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;transition:border-color .15s,box-shadow .15s}#lf .f input:hover{border-color:var(--mut)}#lf .f input:focus{border-color:var(--teal);outline:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 20%,transparent)}#lf .f input[aria-invalid]{border-color:var(--hot)}
+#lf .pw button{top:0}#lf .btn:not(.sm){min-height:44px;border-radius:10px;font-size:16px;font-weight:600}
+#lf .lr{display:flex;justify-content:space-between;align-items:center;gap:12px}#lf .link{text-decoration:none}#lf .link:hover{text-decoration:underline}#lf .lr .link{min-height:26px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:600;line-height:1.2}
 .logo svg{flex:none;width:36px;height:36px}
 .pw{position:relative}.pw input{padding-right:76px!important}.pw button{position:absolute;right:4px;top:1px;height:44px;padding:0 12px;border:0;background:none;color:var(--teal);font-weight:600}
 .demo{background:var(--soft);border-radius:8px;padding:14px 16px;display:grid;gap:8px;justify-items:start}
 .dl2{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
 .link{border:0;background:none;color:var(--teal);font-weight:600;text-decoration:underline;padding:0;min-height:40px;text-align:start}
-@media(max-width:700px){#login{grid-template-columns:minmax(0,1fr);grid-template-rows:28vh auto}#lf{align-self:start}}
+@media(max-width:900px){#login{align-content:start}.say,#login #lf{grid-area:auto}.say>div{max-width:none}#login .art::after{background:linear-gradient(rgb(0 24 27/.8),rgb(0 24 27/.55) 40%)}.say{position:relative;height:auto;gap:22px;padding:18px 20px 4px}.say h2{font-size:28px}.say p{display:none}.dm{width:170px}}
 </style>
 <main id="login" hidden>
   <div class="art">
-    <svg viewBox="0 0 700 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Hospital corridor with a coloured floor line leading to a pair of doors under a sign for synopsis, ethics and viva">
-      <path fill="#e9f6f4" d="M0 0h700L450 210H250z"/>
-      <path fill="#f8fdfc" d="M310 60h80l-12 60h-56zM326 150h48l-6 34h-36z"/>
-      <path fill="#a6d5d0" d="M0 0l250 210v260L0 800z"/><path fill="#cfebe8" d="M700 0L450 210v260l250 330z"/>
-      <path fill="#7dbcb7" d="M0 520l250-130v16L0 556z"/><path fill="#93ccc7" d="M700 520L450 390v16l250 150z"/>
-      <path fill="#dcefed" d="M0 800l250-330h200l250 330z"/>
-      <path fill="#d9efec" d="M250 210h200v260H250z"/>
-      <path fill="#00636a" d="M272 262h156v208H272z"/><path fill="#0b7d84" d="M280 270h67v200h-67zM353 270h67v200h-67z"/>
-      <path fill="#bdf0ea" d="M296 292h36v66h-36zM368 292h36v66h-36z"/><path fill="#e7fbf8" d="M296 330l36-38h-20l-16 17zM368 330l36-38h-20l-16 17z"/>
-      <path fill="#cfe9e6" d="M336 372h7v40h-7zM357 372h7v40h-7z"/>
-      <path fill="#ff6b57" d="M338 470h24c4 60-70 90-60 160 8 60 60 90 70 170H180c10-90 40-130 70-190 34-64 84-80 88-140z"/>
-      <path fill="#e2513e" d="M338 470h7c-4 62-60 84-88 146-28 60-54 100-58 184h-19c10-90 40-130 70-190 34-64 84-80 88-140z"/>
-      <path fill="#0b4a50" d="M214 0h5v92h-5zM481 0h5v92h-5z"/>
-      <rect x="150" y="90" width="400" height="112" rx="8" fill="#00474d"/>
-      <g fill="#fff" font-family="Hind,sans-serif" font-weight="600" font-size="25"><text x="214" y="130">Protocol</text><text x="214" y="180">Committee</text><text x="424" y="130">IEC</text><text x="424" y="180">Thesis</text></g>
-      <path d="M194 122h-24m9-9l-9 9 9 9M180 184v-24m-9 9l9-9 9 9M384 122h24m-9-9l9 9-9 9M396 184v-24m-9 9l9-9 9 9" fill="none" stroke="#ff8a76" stroke-width="5"/>
-      <path fill="#00585f" d="M56 330l74 36v170l-74 52z"/><path fill="#f8fdfc" d="M64 350l58 26v150l-58 40z"/><path d="M72 392l42 14M72 422l42 9M72 452l42 4M72 482l30-1" stroke="#7dbcb7" stroke-width="6"/><path fill="#ff6b57" d="M80 332l28 13v18l-28-13z"/>
-      <g><path fill="#5aa39e" d="M536 640l130 62-10 14-132-58z" opacity=".5"/><path fill="#00636a" d="M530 540l116 30v18l-116-24z"/><path fill="#0b7d84" d="M530 470l116 18v72l-116-24z"/><path stroke="#00474d" stroke-width="8" d="M536 560v82M640 584v104"/></g>
-    </svg>
+    <!-- Video: Mixkit free licence, clips 4773, 4519, 4531 -->
+    <video id="lv" src="../assets/img/login-video.mp4" poster="../assets/img/login-poster.jpg" muted loop playsinline preload="auto" aria-hidden="true"></video>
   </div>
+  <div class="say"><img class="dm" src="../assets/img/dynamic-mavens-white.png" alt="Dynamic Mavens Consultancy" width="1250" height="450"><div><h2>Student thesis portal</h2><p>Submit your protocol, follow its review and collect your certificate.</p></div></div>
   <form id="lf" novalidate></form>
 </main>
 
@@ -444,19 +434,20 @@ const NAV={student:()=>[['dashboard','Dashboard'],'Thesis steps',...STEPS.map((s
 };
 
 /* ---------- Sign in, registration, reset ---------- */
+const lvPlay=()=>{const v=$('lv');$('login').hidden||matchMedia('(prefers-reduced-motion:reduce)').matches?v.pause():v.play().catch(()=>{})};
 function drawAuth(){const E=k=>errs[k]?`<span class="err" id="er-${k}">${esc(errs[k])}</span>`:'',I=(id,l,type='text',ex='')=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" name="${id}" type="${type}" ${ex} value="${type==='password'?'':esc(pa[id]||'')}"${errs[id]?` aria-invalid="true" aria-describedby="er-${id}"`:''}>${E(id)}</div>`,back='<button type="button" class="link" data-a="au" data-v="in">Back to sign in</button>';
  let b='';
- if(au==='in')b=`<h1>Student thesis portal</h1>${I('email','Email','email','autocomplete="username"')}<div class="f"><label for="password">Password</label><div class="pw"><input id="password" name="password" type="password" autocomplete="current-password"><button type="button" data-a="showpw">Show</button></div>${E('password')}</div><button class="btn">Sign in</button><p class="sm mut" style="margin:0">Enrolled by the Academic section? Sign in with the email and temporary password from your invitation.</p><label class="sm" style="display:flex;gap:8px;align-items:flex-start;margin-top:6px"><input type="checkbox" data-a="skipotp" ${skipOtp()?'checked':''} style="margin-top:3px"><span><b>Testing mode: skip one-time codes</b><br><span class="mut">Email and reset codes are not asked, here and in the staff console.</span></span></label><div class="acts"><button type="button" class="link" data-a="au" data-v="reg">Create a student account</button><button type="button" class="link" data-a="au" data-v="reset">Forgot password?</button></div><div class="demo sm"><span>Prototype with sample data. Use this demo login:<br><b>student@hospital.example</b> and <b>thesis123</b></span><button type="button" class="btn alt sm" data-a="demo" data-v="student@hospital.example">Fill demo login</button></div><p class="sm"><a href="#verify">Verify a certificate</a> · <a href="../admin/">Staff console</a> · <a href="../">Home</a> · <button type="button" class="link sm" data-a="reset" style="min-height:0">Reset demo data</button></p>`;
+ if(au==='in')b=`<h1>Sign in</h1><div class="f"><label for="email">Email</label><div><input id="email" name="email" type="email" autocomplete="username" value="${esc(pa.email||'')}"${errs.email?' aria-invalid="true" aria-describedby="er-email"':''}></div>${E('email')}</div><div class="f"><div class="lr"><label for="password">Password</label><button type="button" class="link sm" data-a="au" data-v="reset">Forgot password?</button></div><div class="pw"><input id="password" name="password" type="password" autocomplete="current-password"${errs.password?' aria-invalid="true" aria-describedby="er-password"':''}><button type="button" data-a="showpw">Show</button></div>${E('password')}</div><button class="btn">Sign in</button>`;
  if(au==='reg')b=`<h1>Create a student account</h1><p class="mut sm">Your enrolment number must be on the Dean’s list. Try PG2026-0201 or PG2026-0207.</p>${I('en','Enrolment number','text','autocomplete="off" placeholder="PG2026-0201"')}${I('rmail','Email','email','autocomplete="email"')}${I('rpw','Password, at least 8 characters','password','autocomplete="new-password"')}${I('rpw2','Repeat the password','password','autocomplete="new-password"')}<button class="btn">Continue</button>${back}`;
  if(au==='code')b=`<h1>Check your email</h1><p>We sent a 6-digit code to ${esc(pa.rmail)} to confirm the address belongs to you.</p>${I('vc','Verification code','text','inputmode="numeric" maxlength="6"')}<p class="demo sm">Demo code: <b>135790</b></p><button class="btn">Verify email</button>${back}`;
  if(au==='reset')b=`<h1>Reset your password</h1>${I('xmail','Email','email','autocomplete="email"')}<button class="btn">Send reset code</button>${back}`;
  if(au==='reset2')b=`<h1>Choose a new password</h1><p>If an account exists for ${esc(pa.xmail)}, we sent a code to it.</p>${I('xc','Reset code','text','inputmode="numeric" maxlength="6"')}${I('xpw','New password, at least 8 characters','password','autocomplete="new-password"')}${skipOtp()?'<p class="demo sm">Testing mode: no code needed, leave it blank.</p>':'<p class="demo sm">Demo code: <b>112233</b></p>'}<button class="btn">Change password</button>${back}`;
- $('lf').dataset.form='au_'+au;$('lf').innerHTML=`<div class="logo">${LOGO}<span>AIIMS Rishikesh<br><span class="mut sm">Academic section</span></span></div>`+b}
+ $('lf').dataset.form='au_'+au;$('lf').innerHTML=b}
 function login(a,mfa){S.u=a.mail;au='in';pa={};errs={};log('Signed in'+(mfa?' with a one-time code':''));if(location.hash!=='#dashboard')location.hash='dashboard';draw(1)}
 
 /* ---------- Shell ---------- */
 function draw(move){const h=decodeURIComponent(location.hash.slice(1)),pv=h.startsWith('verify');
- $('pubv').hidden=!pv;$('login').hidden=pv||!!S.u;$('app').hidden=pv||!S.u;
+ $('pubv').hidden=!pv;$('login').hidden=pv||!!S.u;$('app').hidden=pv||!S.u;lvPlay();
  if(pv){$('pubv').innerHTML=verifyView(h.split('/')[1]);save();if(move)scrollTo(0,0);return}
  if(!S.u||!U()||U().role!=='student'){S.u=null;drawAuth();save();return}
  const u=U(),[p,a]=h.split('/'),k=ALLOW[u.role].includes(p)?p:'dashboard',sd=$('side'),sc=sd.scrollTop,th=TH();
@@ -508,7 +499,7 @@ const FORM={
  au_in(){const m=$('email').value.trim().toLowerCase(),p=$('password').value;pa.email=m;errs={};if(!/^\S+@\S+\.\S+$/.test(m))errs.email='Enter a valid email';if(!p)errs.password='Enter your password';
   const a=S.acc.find(a=>a.mail===m&&a.pw===p&&a.role==='student'),iv=!a&&!Object.keys(errs).length&&S.dean.find(d=>d.email===m&&d.inv&&d.inv.st==='sent'&&d.inv.pw===p&&!S.acc.some(x=>x.en===d.en));
   if(iv){if(new Date(iv.inv.exp+'T23:59:59')<new Date())errs.password='This invitation has expired. Ask the Academic section to send a new one.';else{const a={mail:m,pw:p,role:'student',name:iv.name,en:iv.en,phone:iv.phone||'',tmp:1,created:day(0)};S.acc.push(a);Object.assign(iv.inv,{st:'accepted',acc:stamp()});let th=S.th.find(t=>t.en===iv.en);if(!th){th=blank(iv,S.m);S.th.push(th)}S.u=a.mail;log('Invitation accepted: first sign-in with the temporary password',th);mail('welcome',th.name,th);save();return login(a)}}
-  if(!Object.keys(errs).length&&!a)errs.password='Email or password is wrong. Use the demo login below.';if(Object.keys(errs).length){drawAuth();return $(Object.keys(errs)[0])?.focus()}
+  if(!Object.keys(errs).length&&!a)errs.password='Email or password is wrong.';if(Object.keys(errs).length){drawAuth();return $(Object.keys(errs)[0])?.focus()}
   login(a)},
  au_reg(){const en=$('en').value.trim().toUpperCase(),m=$('rmail').value.trim().toLowerCase(),p=$('rpw').value,p2=$('rpw2').value;pa={en,rmail:m};errs={};const d=S.dean.find(d=>d.en===en);
   if(!en)errs.en='Enter your enrolment number';else if(!d)errs.en='This enrolment number is not on the Dean’s list. Contact the Academic section.';else if(d.inv&&d.inv.st==='sent'&&!S.acc.some(a=>a.en===en))errs.en='An invitation was emailed to '+String(d.email).replace(/^(.).*(@.*)$/,'$1•••$2')+'. Sign in with the email and temporary password in it.';else if(S.acc.some(a=>a.en===en)||S.th.some(t=>t.en===en))errs.en='An account already exists for this enrolment number';
