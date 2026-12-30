@@ -2,6 +2,7 @@
    Email apps need tables and inline styles. Returns a fragment: the sender adds <html> around it. */
 window.mailTemplate = (() => {
 'use strict';
+/* Both senders in server/ look for this exact address and put the logo inside the email instead */
 const LOGO = 'https://dmc-saurabh.github.io/AIIMS-Prototype/assets/img/dynamic-mavens-white.png', FONT = "font-family:Hind,'Segoe UI',Roboto,Arial,sans-serif;";
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const para = t => `<p style="margin:0 0 16px;${FONT}font-size:15px;line-height:1.6;color:#0c2427">${esc(t).replace(/\n/g, '<br>')}</p>`;
