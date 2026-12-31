@@ -21,7 +21,7 @@ const page = h => h ? '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8
 const who = x => x.name ? `For: ${x.name}${x.to ? ` <${text(x.to, 200)}>` : ''}` : '';
 const note = x => who(x) && `<p style="margin:0;padding:16px 12px 0;text-align:center;font:14px Arial,sans-serif;color:#4a6265">${esc(who(x))}</p>`;
 /* The logo travels inside the email, because email apps often block pictures from the web */
-const LOGO_URL = 'https://dmc-saurabh.github.io/AIIMS-Prototype/assets/img/dynamic-mavens-white.png', LOGO = { filename: 'logo.png', path: path.join(ROOT, 'assets/img/email-logo.png'), cid: 'logo', contentDisposition: 'inline' };
+const LOGO_URL = 'https://dmc-saurabh.github.io/AIIMS-Prototype/assets/img/email-logo.png', LOGO = { filename: 'logo.png', path: path.join(ROOT, 'assets/img/email-logo.png'), cid: 'logo', contentDisposition: 'inline' };
 async function deliver(to, subject, body, html) {
   sentAt = sentAt.filter(t => t > Date.now() - WINDOW);
   if (sentAt.length >= LIMIT) throw new Error(`Limit of ${LIMIT} emails in 10 minutes reached`);

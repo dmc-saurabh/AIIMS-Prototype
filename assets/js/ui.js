@@ -139,10 +139,9 @@
     };
   };
   function drawSide(route) {
-    $('#lv')?.pause();
     const u = A.me(), r = A.myRole(), m = A.mod(), c = counts(), both = A.hasMod(1) && A.hasMod(2);
     const nav = (m === 2 ? A.NAV2 : A.NAV).map(([g, items]) => { const ok = items.filter(i => A.can(i[3]) && (i[0] !== 'myreviews' || A.isReviewer()) && (i[0] !== 'mystudents' || A.isGuide())); return ok.length ? `<h4>${g}</h4>` + ok.map(([id, l, ic]) => `<a href="#${id}"${route === id ? ' aria-current="page"' : ''}>${A.ic(ic)}<span>${esc(l)}</span>${c[id] ? `<span class="cnt">${c[id]}</span>` : ''}</a>`).join('') : ''; }).join('');
-    $('#side').innerHTML = `<div class="side-brand"><div><img class="dm" src="../assets/img/dynamic-mavens-white.png" alt="Dynamic Mavens Consultancy" width="1250" height="450"><span>Research Cell console</span></div></div>
+    $('#side').innerHTML = `<div class="side-brand"><div><img class="dm" src="../assets/img/sysfuture-logo.png" alt="Sysfuture Tech" width="1000" height="227"><span>Research Cell console</span></div></div>
       ${both ? `<div class="mod-sw" role="group" aria-label="Module"><button data-act="modSwitch" data-v="1" aria-pressed="${m === 1}"><span>Module 1</span><b>Student Thesis</b></button><button data-act="modSwitch" data-v="2" aria-pressed="${m === 2}"><span>Module 2</span><b>Faculty Research</b></button></div>` : `<div class="side-mod"><span>Module ${m}</span><b>${m === 2 ? 'Faculty Research' : 'Student Thesis'}</b></div>`}
       <nav aria-label="Main">${nav}<h4>Account</h4><a href="#inbox"${route === 'inbox' ? ' aria-current="page"' : ''}>${A.ic('inbox')}<span>My inbox</span></a><a href="#profile"${route === 'profile' ? ' aria-current="page"' : ''}>${A.ic('user')}<span>Profile and security</span></a><a href="../student/" target="_blank" rel="noopener">${A.ic('home')}<span>Open student portal</span></a></nav>
       <div class="side-user">${A.av(u.name)}<div class="grow"><b>${esc(u.name)}</b><span>${esc(r.name)}</span></div><button class="icon-btn" data-act="signout" aria-label="Sign out" title="Sign out">${A.ic('out')}</button></div>`;
@@ -248,7 +247,6 @@
     if (AU.step === 'forgot2') b = `<div><h2>Choose a new password</h2><p class="mut" style="margin-top:4px">If an account exists for ${esc(AU.email)}, a code was sent to it.</p></div>
       <form class="stack" data-form="forgot2" novalidate>${A.fld('Reset code', `<input name="code" inputmode="numeric" maxlength="6">${E('code')}`)}${A.fld('New password', `<input name="pw" type="password" autocomplete="new-password">${E('pw')}`, `At least ${A.S.cfg.pwMin} characters`)}${A.skipOtp() ? '<div class="note info sm">Testing mode: no code needed, leave it blank.</div>' : '<div class="note gold sm">Demo code: <b>112233</b></div>'}<button class="btn lg">Change password</button><button type="button" class="link sm" data-act="authStep" data-v="in">Back to sign in</button></form>`;
     $('#authForm').innerHTML = b;
-    const lv = $('#lv'); if (lv) matchMedia('(prefers-reduced-motion:reduce)').matches ? lv.pause() : lv.play().catch(() => {});
     if (AU.step === 'mfa') { const ins = $$('.otp input'); ins.forEach((x, i) => { x.addEventListener('input', () => { x.value = x.value.replace(/\D/g, ''); if (x.value && ins[i + 1]) ins[i + 1].focus(); }); x.addEventListener('keydown', e => { if (e.key === 'Backspace' && !x.value && ins[i - 1]) ins[i - 1].focus(); }); x.addEventListener('paste', e => { const t = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (t.length > 1) { e.preventDefault(); ins.forEach((y, j) => y.value = t[j] || ''); ins[Math.min(5, t.length)].focus(); } }); }); ins[0].focus(); }
     else $('#authForm input')?.focus();
   };

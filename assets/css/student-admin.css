@@ -21,7 +21,7 @@ a,button,input,select,textarea,.drop{transition:background-color .18s,border-col
 
 #app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100%}
 #side{scrollbar-width:none;background:var(--soft);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
-#side img{display:block;width:135px;height:auto;margin:0 0 16px 5px;filter:brightness(0)}@media(prefers-color-scheme:dark){#side img{filter:none}}
+#side img{box-sizing:border-box;display:block;width:150px;height:auto;margin:0 0 16px 8px}@media(prefers-color-scheme:dark){#side img{width:168px;background:#fff;border-radius:8px;padding:8px 9px}}
 #side h2{font-size:13px;color:var(--mut);padding:14px 10px 4px;font-weight:500}
 #side a{display:flex;align-items:center;gap:10px;min-height:42px;margin-bottom:2px;padding:5px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.2}
 #side a svg{flex:none;color:var(--teal)}#side a span{flex:1;padding-top:2px}#side a b{min-width:24px;padding-top:2px;text-align:center;font-weight:500;font-size:13px;color:var(--mut)}
@@ -81,7 +81,7 @@ dialog{width:min(540px,calc(100vw - 32px));max-height:88vh;border:0;border-radiu
 dialog form,dialog .stk{display:grid;gap:16px;justify-items:stretch}
 #toast{position:fixed;z-index:40;left:50%;bottom:24px;transform:translateX(-50%);background:#06292c;color:#fff;border-radius:12px;padding:12px 18px;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 0 0 1px #5b9a9e,0 12px 30px rgb(0 20 22/.3);transition:opacity .2s,transform .25s var(--ease)}#toast:empty{display:none}@starting-style{#toast{opacity:0;transform:translate(-50%,12px)}}
 @media(min-width:1101px){#app.anim{transition:grid-template-columns .22s var(--ease)}#side{overflow-x:hidden}#side a{white-space:nowrap}
-#app.mini{grid-template-columns:72px minmax(0,1fr)}.mini #side{padding-inline:12px}.mini #side img{width:44px;height:49px;margin:0 auto 16px;object-fit:cover;object-position:0 50%}
+#app.mini{grid-template-columns:72px minmax(0,1fr)}.mini #side{padding-inline:12px}.mini #side img{width:36px;height:36px;margin:0 auto 16px;padding:0;object-fit:cover;object-position:100% 50%}@media(prefers-color-scheme:dark){.mini #side img{width:44px;height:44px;padding:5px}}
 .mini #side a{position:relative;justify-content:center;padding:5px 0}.mini #side a span,.mini #side a b:not(.act){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.mini #side a b.act{position:absolute;top:1px;right:1px;min-width:18px;height:18px;padding:1px 4px 0;font-size:11.5px;line-height:17px}.mini #side h2{height:1px;margin:12px 8px;padding:0;overflow:hidden;background:var(--line);color:transparent}}
 @media(min-width:721px){td .who a{white-space:nowrap}}
 @media(min-width:1101px) and (max-width:1340px){#app:not(.mini){grid-template-columns:244px minmax(0,1fr)}#side{padding-inline:10px}#side a{gap:8px}th,td{padding-inline:8px}}

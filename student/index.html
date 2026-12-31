@@ -31,9 +31,9 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 
 <style>
 #login{font-family:Figtree,Hind,system-ui,sans-serif;font-size:16px;line-height:1.5;display:grid;grid-template-columns:minmax(0,1fr);min-height:100%;color:#fff}.say,#login #lf{grid-area:1/1}.say>div{max-width:calc(50vw - 175px - clamp(24px,3vw,48px) - 24px)}
-#login .art{position:fixed;inset:0;background:#00282c}#login .art>video{width:100%;height:100%;object-fit:cover;display:block}#login .art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgb(0 24 27/.62),rgb(0 24 27/.5) 45%,rgb(0 24 27/.86))}
+#login .art{position:fixed;inset:0;background:#00282c}#login .art>img{width:100%;height:100%;object-fit:cover;display:block}#login .art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgb(0 24 27/.62),rgb(0 24 27/.5) 45%,rgb(0 24 27/.86))}
 .say{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(24px,3vw,48px)}
-.dm{width:clamp(200px,17vw,240px);height:auto;margin-left:-5px}
+.dm{box-sizing:border-box;width:clamp(200px,17vw,240px);height:auto;background:#fff;border-radius:10px;padding:12px 14px}
 .say h2{font-size:clamp(32px,3.5vw,54px);line-height:1.1;font-weight:600;letter-spacing:-.025em;max-width:14em;text-wrap:balance}.say p{margin-top:12px;font-size:clamp(16px,1.35vw,19px);line-height:1.5;max-width:30em;text-wrap:balance}
 #login #lf{--ink:#fff;--mut:#d3e6e5;--teal:#a5f3ea;--on:#00282c;--hot:#ffb9ad;--line:rgb(255 255 255/.45);--soft:rgb(255 255 255/.12);--bg:transparent;color-scheme:dark;position:relative;align-self:center;justify-self:center;width:min(350px,100% - 40px);margin:20px 0;padding:24px;display:grid;gap:12px;background:rgb(0 32 36/.2);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);border:1px solid rgb(255 255 255/.28);border-radius:20px}
 #lf h1{font-size:24px;line-height:1.2;letter-spacing:-.02em}#lf{font-size:15px}#lf .sm{font-size:14px}#lf label{font-size:14.5px}
@@ -51,17 +51,16 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 </style>
 <main id="login" hidden>
   <div class="art">
-    <!-- Video: Mixkit free licence, clips 4773, 4519, 4531 -->
-    <video id="lv" src="../assets/img/login-video.mp4" poster="../assets/img/login-poster.jpg" muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <img src="../assets/img/background-img.jpg" alt="" width="1920" height="1440">
   </div>
-  <div class="say"><img class="dm" src="../assets/img/dynamic-mavens-white.png" alt="Dynamic Mavens Consultancy" width="1250" height="450"><div><h2>Student thesis portal</h2><p>Submit your protocol, follow its review and collect your certificate.</p></div></div>
+  <div class="say"><img class="dm" src="../assets/img/sysfuture-logo.png" alt="Sysfuture Tech" width="1000" height="227"><div><h2>Student thesis portal</h2><p>Submit your protocol, follow its review and collect your certificate.</p></div></div>
   <form id="lf" novalidate></form>
 </main>
 
 <style>
 #app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100%}
 #side{background:var(--soft);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
-#side .logo{padding:0 8px 14px}#side .logo img{width:135px;height:auto;margin-left:-3px;filter:brightness(0)}@media(prefers-color-scheme:dark){#side .logo img{filter:none}}#side h3{font-size:13px;color:var(--mut);padding:14px 10px 4px;font-weight:500}
+#side .logo{padding:0 8px 14px}#side .logo img{box-sizing:border-box;width:150px;height:auto}@media(prefers-color-scheme:dark){#side .logo img{width:168px;background:#fff;border-radius:8px;padding:8px 9px}}#side h3{font-size:13px;color:var(--mut);padding:14px 10px 4px;font-weight:500}
 #side a{display:flex;align-items:center;gap:10px;min-height:38px;padding:5px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.2}
 #side a:hover{background:var(--bg)}#side a[aria-current]{background:var(--teal);color:var(--on);font-weight:600}
 .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;border:2px solid currentColor;line-height:1}
@@ -78,7 +77,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 @media(max-width:900px){#app{grid-template-columns:minmax(0,1fr)}#side{position:fixed;z-index:20;inset:0 auto 0 0;width:min(300px,86vw);transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s;box-shadow:0 0 0 100vmax transparent}#side.on{transform:none;visibility:visible;box-shadow:0 0 0 100vmax rgb(0 20 22/.55)}}
 #side a>svg{flex:none;width:24px;color:var(--teal)}#side a[aria-current]>svg{color:inherit}#app:not(.mini) #side svg.st{display:none}
 @media(min-width:901px){#app.anim{transition:grid-template-columns .22s cubic-bezier(.2,.8,.2,1)}#side{overflow-x:hidden}#side a{white-space:nowrap}
-#app.mini{grid-template-columns:72px minmax(0,1fr)}.mini #side{scrollbar-width:none}.mini #side .logo{padding:0 0 14px}.mini #side .logo img{width:44px;height:49px;margin:0 auto;object-fit:cover;object-position:0 50%}
+#app.mini{grid-template-columns:72px minmax(0,1fr)}.mini #side{scrollbar-width:none}.mini #side .logo{padding:0 0 14px}.mini #side .logo img{width:36px;height:36px;margin:0 auto;padding:0;object-fit:cover;object-position:100% 50%}@media(prefers-color-scheme:dark){.mini #side .logo img{width:44px;height:44px;padding:5px}}
 .mini #side a{position:relative;justify-content:center;min-height:40px;padding:5px 0}.mini #side .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .mini #side .n{position:absolute;top:1px;right:3px;width:16px;height:16px;font-size:10px;border:0}.mini #side .n.locked{display:none}.mini #side a:has(.locked)>svg{opacity:.55}.mini #side h3{height:1px;margin:8px;padding:0;overflow:hidden;background:var(--line);color:transparent}}
 .band{background:var(--band);color:#fff;padding:clamp(22px,3vw,36px) clamp(16px,3vw,36px)}
@@ -488,7 +487,6 @@ const NAV={student:()=>[['dashboard','Dashboard'],'Thesis steps',...STEPS.map((s
 };
 
 /* ---------- Sign in, registration, reset ---------- */
-const lvPlay=()=>{const v=$('lv');$('login').hidden||matchMedia('(prefers-reduced-motion:reduce)').matches?v.pause():v.play().catch(()=>{})};
 function drawAuth(){const E=k=>errs[k]?`<span class="err" id="er-${k}">${esc(errs[k])}</span>`:'',I=(id,l,type='text',ex='')=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" name="${id}" type="${type}" ${ex} value="${type==='password'?'':esc(pa[id]||'')}"${errs[id]?` aria-invalid="true" aria-describedby="er-${id}"`:''}>${E(id)}</div>`,back='<button type="button" class="link" data-a="au" data-v="in">Back to sign in</button>';
  let b='';
  if(au==='in')b=`<h1>Sign in</h1><div class="f"><label for="email">Email</label><div><input id="email" name="email" type="email" autocomplete="username" value="${esc(pa.email||'')}"${errs.email?' aria-invalid="true" aria-describedby="er-email"':''}></div>${E('email')}</div><div class="f"><div class="lr"><label for="password">Password</label><button type="button" class="link sm" data-a="au" data-v="reset">Forgot password?</button></div><div class="pw"><input id="password" name="password" type="password" autocomplete="current-password"${errs.password?' aria-invalid="true" aria-describedby="er-password"':''}><button type="button" data-a="showpw" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 4l16 16"/></svg></button></div>${E('password')}</div><button class="btn">Sign in</button>`;
@@ -502,12 +500,12 @@ function login(a,mfa){regClear();if(S.fu&&S.fu!==a.mail)S.f={};S.fu=a.mail;S.u=a
 
 /* ---------- Shell ---------- */
 function draw(move){const h=decodeURIComponent(location.hash.slice(1)),pv=h.startsWith('verify');
- $('pubv').hidden=!pv;$('login').hidden=pv||!!S.u;$('app').hidden=pv||!S.u;lvPlay();
+ $('pubv').hidden=!pv;$('login').hidden=pv||!!S.u;$('app').hidden=pv||!S.u;
  if(pv){$('pubv').innerHTML=verifyView(h.split('/')[1]);save();if(move)scrollTo(0,0);return}
  if(!S.u||!U()||U().role!=='student'){S.u=null;drawAuth();save();return}
  const u=U(),[p,a]=h.split('/'),gate=regDue(),k=gate?(p==='profile'?p:'register'):ALLOW[u.role].includes(p)?p:'dashboard',sd=$('side'),sc=sd.scrollTop,th=TH();
  const html=STEPS.some(s=>s.id===k)?sStep(k):V[k](a);
- sd.innerHTML=`<div class="logo"><img src="../assets/img/dynamic-mavens-white.png" alt="Dynamic Mavens Consultancy" width="1250" height="450"></div>`+(gate?[['register','Registration'],['profile','My profile']]:NAV[u.role]()).map(n=>typeof n==='string'?`<h3>${n}</h3>`:(()=>{const[id,l,i]=n,cur=k===id||(k==='t'&&id==='dashboard');let badge='';if(i!=null){const x=stStat(th,i);badge=`<span class="n ${x==='done'?'done':x==='locked'?'locked':'now'}">${x==='done'?'✓':i+1}</span>`}return`<a href="#${id}"${cur?' aria-current="page"':''}><svg class="${i!=null?'st':''}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${NI[id]}"/></svg>${badge}<span class="tx">${esc(l)}</span></a>`})()).join('');sd.scrollTop=sc;menuState();
+ sd.innerHTML=`<div class="logo"><img src="../assets/img/sysfuture-logo.png" alt="Sysfuture Tech" width="1000" height="227"></div>`+(gate?[['register','Registration'],['profile','My profile']]:NAV[u.role]()).map(n=>typeof n==='string'?`<h3>${n}</h3>`:(()=>{const[id,l,i]=n,cur=k===id||(k==='t'&&id==='dashboard');let badge='';if(i!=null){const x=stStat(th,i);badge=`<span class="n ${x==='done'?'done':x==='locked'?'locked':'now'}">${x==='done'?'✓':i+1}</span>`}return`<a href="#${id}"${cur?' aria-current="page"':''}><svg class="${i!=null?'st':''}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${NI[id]}"/></svg>${badge}<span class="tx">${esc(l)}</span></a>`})()).join('');sd.scrollTop=sc;menuState();
  $('view').innerHTML=html;$('bell').hidden=gate;
  const un=S.mail.filter(m=>m.to===u.name&&!m.r).length;$('bell').innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 17h14l-2-3V10a5 5 0 0 0-10 0v4zM10 20h4"/></svg>${un?`<b>${un}</b>`:''}`;$('bell').setAttribute('aria-label',un+' new notifications');
  $('dp').innerHTML=dpHtml(u);
