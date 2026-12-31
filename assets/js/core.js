@@ -77,16 +77,16 @@ window.A = window.A || {};
     { k: 'roles', n: 'Roles and permissions', a: { view: 'See roles', create: 'Create roles', edit: 'Change role permissions', archive: 'Delete roles' } },
     { k: 'settings', n: 'System settings', a: { view: 'See settings', edit: 'Change workflow, reminder and security settings', administer: 'Back up, restore and reset data' } },
     { g: 'Faculty research (Module 2)' },
-    { k: 'project', n: 'Research projects', a: { view: 'See research projects', create: 'Register new projects', edit: 'Edit project details', submit: 'Submit projects and revisions', verify: 'Administrative and completeness screening', approve: 'Record institutional approval', export: 'Export project lists', archive: 'Archive closed projects', administer: 'Move, skip or reopen lifecycle stages' } },
+    { k: 'project', n: 'Research projects', a: { view: 'See research projects', create: 'Register new projects', edit: 'Edit project details', submit: 'Submit projects and revisions', verify: 'Administrative and completeness screening', approve: 'Record project approval', export: 'Export project lists', archive: 'Archive closed projects', administer: 'Move or skip research stages' } },
     { k: 'forms', n: 'Five digital forms', a: { view: 'See the forms', edit: 'Fill in the forms', submit: 'Mark forms complete', export: 'Export forms as PDF' } },
     { k: 'frc', n: 'Faculty Review Committee', a: { view: 'See committee review', edit: 'Assign committee members', review: 'Review as a committee member', approve: 'Record presentation outcome and final decision', administer: 'See reviewer identities' } },
     { k: 'milestone', n: 'Stages and milestones', a: { view: 'See milestones', edit: 'Add and update milestones, delays and corrective actions', verify: 'Verify milestone completion' } },
-    { k: 'quarterly', n: 'Quarterly updates', a: { view: 'See quarterly updates', submit: 'Submit quarterly updates (PI)', verify: 'Verify updates (HOD)', approve: 'Validate updates (Research Cell)' } },
+    { k: 'quarterly', n: 'Quarterly updates', a: { view: 'See quarterly updates', submit: 'Submit quarterly updates (PI)', verify: 'Verify updates (HOD)', approve: 'Validate updates and set RAG (Research Cell)' } },
     { k: 'ethics', n: 'Ethics and registration', a: { view: 'See approvals and registrations', edit: 'Record approvals, renewals, amendments, registration and recruitment' } },
     { k: 'funding', n: 'Funding and grant ledger', a: { view: 'See funding', edit: 'Record instalments, expenditure and UC/SE', approve: 'Record sanctions and accept UC/SE', export: 'Export funding reports' } },
     { k: 'outputs', n: 'Publications and IPR', a: { view: 'See outputs', edit: 'Add publications, patents and innovations', verify: 'Verify outputs' } },
     { k: 'rag', n: 'At-risk monitoring', a: { view: 'See RAG status and the action queue', edit: 'Record interventions and close action items' } },
-    { k: 'support', n: 'Research support desk', a: { view: 'See support requests', create: 'Raise requests', edit: 'Assign and update requests', administer: 'See all requests' } },
+    { k: 'support', n: 'Research support desk', a: { view: 'See support requests', create: 'Raise requests', edit: 'Work on assigned requests', administer: 'See and assign all requests' } },
     { k: 'closure', n: 'Project closure', a: { view: 'See closures', submit: 'Request closure', verify: 'Verify closure (HOD)', approve: 'Close and issue the certificate' } },
     { k: 'rmaster', n: 'R-MID master data', a: { view: 'See R-MID master data', edit: 'Change lists, stages, monitoring rules and the committee' } },
     { k: 'migration', n: 'R-MID data migration', a: { view: 'See migrations', create: 'Run trial and final migration' } },
@@ -99,7 +99,8 @@ window.A = window.A || {};
     all: ['All records', 'Every thesis and project in the institute'],
     department: ['Own department', 'Theses and projects of the user’s department'],
     guide: ['Own students and projects', 'Theses they guide, projects where they are PI or co-investigator'],
-    committee: ['Assigned committee', 'Theses and projects assigned to the user’s committee']
+    committee: ['Assigned committee', 'Theses and projects assigned to the user’s committee'],
+    support: ['Assigned support requests', 'Only support requests assigned to the user, and the projects they are about']
   };
   A.can = p => { const r = A.myRole(); return !!r && (r.perms.includes(p)); };
   A.canAny = (...ps) => ps.some(A.can);
@@ -112,6 +113,7 @@ window.A = window.A || {};
     const T = A.S.th.filter(t => !t.deleted);
     if (r.scope === 'department') return T.filter(t => t.dept === u.dept);
     if (r.scope === 'guide') return T.filter(t => t.guide === u.name || t.coguide === u.name);
+    if (r.scope === 'support') return [];
     if (r.scope === 'committee') { const cs = A.myComs(u.name); return T.filter(t => t.rv ? t.rv.n.includes(u.name) : cs.includes(t.committee)); }
     return T;
   };
@@ -124,6 +126,7 @@ window.A = window.A || {};
     if (r.scope === 'department') return P.filter(p => p.dept === u.dept);
     if (r.scope === 'guide') return P.filter(p => p.pi === u.name || p.cois.some(c => c.n === u.name));
     if (r.scope === 'committee') return P.filter(p => (p.rev?.m || []).includes(u.name));
+    if (r.scope === 'support') { const ks = new Set(A.S.sup.filter(t => t.to === u.name).map(t => t.p)); return P.filter(p => ks.has(p.key)); }
     return P;
   };
   /* Personal work lists only make sense for real reviewers and guides */
