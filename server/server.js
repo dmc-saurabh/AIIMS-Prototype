@@ -47,7 +47,7 @@ async function handle(list) {
 
 /* ---------- Web server ---------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.json': 'application/json' };
-const PUBLIC = /^\/(index\.html|(admin|assets|student|student-admin|verify)(\/.*)?)?$/, HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
+const PUBLIC = /^\/(index\.html|(admin|assets|student|student-admin|research-admin|reviewer|verify)(\/.*)?)?$/, HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
 const json = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
 function files(req, res) {
   let p; try { p = path.posix.normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)); } catch { return json(res, 400, { error: 'Bad address' }); }

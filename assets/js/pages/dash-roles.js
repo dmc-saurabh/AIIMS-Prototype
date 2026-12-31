@@ -87,7 +87,7 @@
           (A.can('project.view') ? projCard(P) : '') + upcoming(all));
     },
     reviewer() {
-      const u = A.me().name, T = A.visible().filter(t => !t.archived && A.COM(t.committee).includes(u)), wait = T.filter(t => t.step === 2 && t.ss === 'review' && !t.coi[u]?.c && !t.dec[A.nv(t)]?.[u]), D = T.flatMap(t => decidedBy(t, u)).sort((a, b) => (b.d || '') > (a.d || '') ? 1 : -1);
+      const u = A.me().name, T = A.visible().filter(t => !t.archived && A.panel(t).includes(u)), wait = T.filter(t => t.step === 2 && t.ss === 'review' && !t.coi[u]?.c && !t.dec[A.nv(t)]?.[u]), D = T.flatMap(t => decidedBy(t, u)).sort((a, b) => (b.d || '') > (a.d || '') ? 1 : -1);
       const coi = T.filter(t => t.coi[u]?.c).length, coms = A.myComs(u);
       return head(`Committee ${coms.join(', ')} · reviews are confidential`)
         + K([['Waiting for your decision', wait.length, wait.filter(t => !t.coi[u]).length ? `${wait.filter(t => !t.coi[u]).length} need a COI declaration` : 'Declaration done', { dot: wait.length ? GOLD : '' }], ['Decisions given', D.length, 'All versions'], ['Conflicts declared', coi, 'Excluded from those'], ['Oldest waiting', wait.length ? Math.max(...wait.map(t => A.since(A.lastVD(t)))) + ' days' : '—', `Reminders on days ${A.revDays().join(', ')}`, { dot: wait.some(t => A.since(A.lastVD(t)) > Math.max(...A.revDays())) ? RED : '' }]])

@@ -35,7 +35,7 @@
       // Reviewer and guide panels first, they are the person's own work
       let mine = '';
       if (A.isReviewer()) {
-        const R = T.filter(t => t.step === 2 && t.ss === 'review' && A.COM(t.committee).includes(u.name));
+        const R = T.filter(t => t.step === 2 && t.ss === 'review' && A.panel(t).includes(u.name));
         const todo = R.filter(t => !t.coi[u.name] || (!t.coi[u.name].c && !t.dec[A.nv(t)]?.[u.name]));
         mine += A.card('Protocols waiting for your review', todo.length ? `<ul class="rows">${todo.map(t => `<li><span class="ic gold">${A.ic('review')}</span><div class="body"><b>${esc(t.title)}</b><span class="meta">${esc(t.id)} · version ${A.nv(t)} · ${t.coi[u.name] ? 'waiting ' + A.since(A.lastVD(t)) + ' days' : 'conflict of interest not declared yet'}</span></div><a class="btn sm" href="#review/${t.en}">Review</a></li>`).join('')}</ul>` : A.empty('No protocols waiting for you'), { sub: 'Committee ' + A.myComs(u.name).join(', '), p0: true, acts: '<a class="btn ghost sm" href="#myreviews">All my reviews</a>' });
       }

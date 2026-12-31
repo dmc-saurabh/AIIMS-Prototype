@@ -27,7 +27,7 @@
 
   /* ---------- Committee review blocks ---------- */
   A.reviewBlock = th => {
-    const N = A.nv(th), ms = A.COM(th.committee); if (!th.committee) return A.empty('No committee assigned yet');
+    const N = A.nv(th), ms = A.panel(th); if (!th.committee) return A.empty('No committee assigned yet');
     const coi = `<div class="tw"><table class="t"><thead><tr><th>Member</th><th>Conflict of interest</th><th>Checklist</th><th>Decision on v${N}</th></tr></thead><tbody>${ms.map(r => { const c = th.coi[r], ck = th.chk[r], dd = th.dec[N]?.[r]; return `<tr><td>${A.who(A.rname(th, r))}</td><td>${!c ? A.chip('Not declared', 'warn') : c.c ? A.chip('Conflict: excluded', 'bad') + `<br><span class="mut xs">${esc(A.seesNames() ? c.why : 'Reason visible to administrators')}</span>` : A.chip('None declared', 'ok')}${c ? `<br><span class="mut xs">${fmt(c.d)}</span>` : ''}</td><td>${ck ? `${ck.a.filter(Boolean).length} of ${ck.a.length} met <span class="mut xs">· v${ck.v}</span>` : '<span class="mut">—</span>'}</td><td>${c?.c ? '<span class="mut">Excluded</span>' : dd ? A.chip(dd === 'ok' ? 'Fit for presentation' : 'Revise and resubmit', dd === 'ok' ? 'ok' : 'bad') : A.chip('Pending', 'plain')}</td></tr>`; }).join('')}</tbody></table></div>`;
     let vers = '';
     for (let v = N; v >= 1; v--) {
@@ -50,7 +50,7 @@
     if (s === 2 && x === 'review') {
       const pend = A.reviewers(th).filter(r => !th.dec[A.nv(th)]?.[r]);
       B.push(`<p class="sm">Version ${A.nv(th)} with Committee ${esc(th.committee)} for ${A.since(A.lastVD(th))} days. ${pend.length} of ${A.reviewers(th).length} decisions pending.</p>`);
-      if (A.reviewers(th).includes(A.me().name) || (A.COM(th.committee).includes(A.me().name) && !th.coi[A.me().name])) add('committee.review', A.btn('Open my review', 'goReview', en, 'gold', 'review'));
+      if (A.reviewers(th).includes(A.me().name) || (A.panel(th).includes(A.me().name) && !th.coi[A.me().name])) add('committee.review', A.btn('Open my review', 'goReview', en, 'gold', 'review'));
       if (pend.length) add('notification.create', A.btn('Remind pending reviewers', 'remindRev', en, 'ghost', 'bell'));
       add('committee.edit', A.btn('Change committee', 'assignDlg', en, 'ghost'));
     }
@@ -107,7 +107,7 @@
       }
       if (tab === 'emails') {
         const L = A.S.mail.map((m, i) => [m, i]).filter(([m]) => m.rec === th.id);
-        body = A.card('Emails about this record', `<ul class="rows">${L.map(([m, i]) => `<li><span class="ic">${A.ic('mail')}</span><div class="body"><b>${esc(m.subj)}</b><span class="meta">To ${esc(A.seesNames() || !A.COM(th.committee).includes(m.to) ? m.to : A.alias(th, m.to))} · ${fmtT(m.d)}</span></div><button class="btn ghost sm" data-act="mailView" data-v="${i}">Open</button></li>`).join('') || '<li class="mut">No emails</li>'}</ul>`, { p0: true });
+        body = A.card('Emails about this record', `<ul class="rows">${L.map(([m, i]) => `<li><span class="ic">${A.ic('mail')}</span><div class="body"><b>${esc(m.subj)}</b><span class="meta">To ${esc(A.seesNames() || !A.panel(th).includes(m.to) ? m.to : A.alias(th, m.to))} · ${fmtT(m.d)}</span></div><button class="btn ghost sm" data-act="mailView" data-v="${i}">Open</button></li>`).join('') || '<li class="mut">No emails</li>'}</ul>`, { p0: true });
       }
       const side = `${actions(th)}${A.card('Student', A.dl([['Name', esc(th.name)], ['Enrolment', esc(th.en)], ['Thesis ID', `<span class="mono">${esc(th.id)}</span>`], ['Course', esc(th.course)], ['Batch', esc(th.batch)], ['Email', acc ? esc(acc.mail) + ' ✓' : '<span class="mut">Not registered online</span>']]))}`;
       return `<div class="ph"><div><div class="eyebrow">${esc(th.id)} · ${esc(th.dept)}</div><h1>${esc(th.name)}</h1><p>${esc(th.title || 'Protocol not submitted yet')}</p></div><div class="acts"><a class="btn ghost" href="#theses">All theses</a></div></div>
@@ -184,7 +184,7 @@
     title: 'Review', group: 'Committee review', perm: 'committee.review', crumb: a => 'Review ' + (A.byEn(a[0])?.id || ''),
     render([en]) {
       const th = get(en), me = A.me().name; if (!th) return nf();
-      if (!A.COM(th.committee).includes(me)) return A.empty('You are not a member of this committee');
+      if (!A.panel(th).includes(me)) return A.empty('You are not a member of this committee');
       const v = A.nv(th), c = th.coi[me], mine = th.com.filter(x => x.r === me), ck = th.chk[me], dec = th.dec[v]?.[me];
       const top = `<div class="ph"><div><div class="eyebrow">Committee ${esc(th.committee)} · ${esc(th.id)}</div><h1>${esc(th.title)}</h1><p>${esc(th.dept)} · version ${v} · uploaded ${fmtT(th.docs.protocol.at(-1)?.d)}. The student will see you as <b>${A.alias(th, me)}</b>.</p></div><div class="acts"><a class="btn ghost" href="#myreviews">My reviews</a></div></div>`;
       if (!c) return top + A.card('Declare any conflict of interest first', `<form class="stack" data-form="coi" novalidate><input type="hidden" name="en" value="${en}"><p>Before you can open the protocol, say whether you have a conflict of interest, for example a family or financial relation, or co-authorship with the student or guide (${esc(th.guide)}).</p><label class="ck"><input type="radio" name="c" value="0" checked><span><b>I have no conflict of interest</b></span></label><label class="ck"><input type="radio" name="c" value="1"><span><b>I have a conflict of interest</b><br><span class="mut sm">You will be excluded from this review and the office is told.</span></span></label>${A.fld('Details of the conflict', A.area('why', '', 'rows="2"'), 'Only needed if you have a conflict')}<div><button class="btn">Submit declaration</button></div></form>`);

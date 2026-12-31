@@ -71,14 +71,9 @@ function action(r) {
   if (!r.reg && th) return btn('Send reminder', 'remind', en);
   if (!r.reg) return btn(d.inv ? 'Resend invitation' : 'Send invitation', 'invite', en);
   if (!r.sub) return btn('Send reminder', 'remind', en);
-  if (th.step === 1 && th.ss === 'review') return (th.res ? btn('Assign committee', 'assign', en, 'sm') : btn('Send to Research', 'research', en, 'sm')) + btn('Return', 'ret', en);
   if (r.ret) return wait('With student');
-  if (th.step === 2 && th.ss === 'review') return wait('With Committee ' + th.committee);
-  if (th.step === 2 || th.step === 3 && !th.pres.d) return btn('Schedule presentation', 'sched', en, 'sm');
-  if (th.step === 3) return btn('Record outcome', 'out', en, 'sm');
-  if (th.step === 4) return th.ss === 'review' ? btn('Check final protocol', 'fin', en, 'sm') : wait('With student');
-  if (th.step === 5) return btn('Record RRB approval', 'rrb', en, 'sm');
-  if (th.step === 6) return btn('Record IEC approval', 'iec', en, 'sm');
+  if (th.step === 1 && !withResearch(th)) return btn('Assign to Research', 'research', en, 'sm') + btn('Return', 'ret', en);
+  if (th.step < 7) return wait('With Research');
   return '';
 }
 /* Needs a decision from the admin */
@@ -88,7 +83,7 @@ const stageOf = th => PROTOCOL_STAGES[protocolStage(th).at - 1] || 'IEC approved
 function remark(r) {
   const { d, th } = r;
   if (r.ext) return `Asked for time until <span class="num">${fmt(d.ext.to)}</span>`;
-  if (r.ret) return th.step === 1 ? esc(th.retNote) : th.step === 2 ? 'Committee asked for changes' : esc(th.finNote || 'Revised protocol returned');
+  if (r.ret) return th.step === 1 ? esc(th.retNote) : th.step === 2 ? 'Reviewers asked for changes' : esc(th.finNote || 'Revised protocol returned');
   if (!r.sub && until(d.subDue) < 0) return `<span class="bad">Deadline passed ${pl(-until(d.subDue), 'day')} ago</span>`;
   if (r.sub) return stageOf(th);
   if (d.ext) return d.ext.st === 'ok' ? 'Extension approved' : 'Extension declined';
@@ -139,7 +134,7 @@ const PAGES = {
     const regn = g ? `<section class="sec"><h2>Registration details</h2>${pic.photo ? `<img src="${esc(pic.photo.url)}" alt="Passport photo of ${esc(d.name)}" style="height:120px;max-width:100%;object-fit:contain;justify-self:start;border-radius:6px">` : ''}<dl>${row('Completed on', fmt(g.d))}${row('Course', esc(d.course))}${row('Guide', esc(g.guide))}${row('Guide email', esc(g.guideMail))}${row('Co-guides', g.co.map(c => `${esc(c.n)}, ${esc(c.d)}`).join('<br>'))}${row('Aadhaar card', pic.aadhaar ? btn('View photo', 'aadhaar', d.en) : '')}</dl></section>` : '';
     $('body').innerHTML = `<div class="two"><div class="stk">
       <section class="sec"><div class="hd"><h2>Protocol</h2>${r.sub && !r.ret ? chip(stageOf(th), 'ok') : subChip(r)}</div>${action(r) || !r.sub ? `<div class="acts">${action(r)}${r.sub ? '' : btn('Change deadline', 'due', d.en)}</div>` : ''}${r.ret ? `<p class="note hot">${remark(r)}</p>` : ''}
-      <dl>${row('Deadline', fmt(d.subDue))}${row('Title', esc(th && th.title))}${row('Description', esc(th && th.desc))}${row('Guide', esc(th && th.guide))}${row('Committee', th && th.committee ? 'Committee ' + esc(th.committee) : '')}</dl></section>
+      <dl>${row('Deadline', fmt(d.subDue))}${row('Title', esc(th && th.title))}${row('Description', esc(th && th.desc))}${row('Guide', esc(th && th.guide))}${th && th.a2 ? row('Assigned to', `${esc(th.a2.to)}, ${fmt(th.a2.d)}`) : ''}${row('Reviewers', th ? panelOf(th, S).map(esc).join(', ') : '')}</dl></section>
       <section class="sec"><h2>Uploaded files</h2><ul class="rows">${docs.map(([k, x]) => `<li class="fl"><i>${svg(IC.file)}</i><div><b>${k}, version ${x.v}</b><br><span class="mut sm">${esc(x.n)} · ${esc(x.s)} · ${fmt(x.d)}</span></div></li>`).join('') || '<li class="mut">No files yet</li>'}</ul></section></div>
       <div class="stk"><section class="sec"><h2>Student</h2><dl>${row('Registration', regChip(r))}${row('Enrolment number', esc(d.en))}${row('Email', esc((S.acc.find(a => a.en === d.en) || d).mail || d.email))}${row('Mobile', esc(d.phone))}${row('Department', esc(d.dept))}${row('Batch', esc(d.batch))}${row('Thesis ID', esc(th && th.id))}</dl></section>
       ${regn}<section class="sec"><h2>Comments</h2>${noteList(d)}<div>${btn('Add comment', 'note', d.en)}</div></section>
@@ -195,12 +190,6 @@ const mailOn = () => mailSetup.local || !!mailSetup.conf();
 const mailOff = '<p class="note hot"><span>Emails are off in this browser, so the student did not get this by email. <a href="email-setup.html">Open Email setup</a></span></p>';
 const invited1 = d => info('Invitation ready', `<p>${esc(d.name)} can now sign in on the student login page.</p><dl><dt>Email</dt><dd>${esc(d.email)}</dd><dt>Temporary password</dt><dd><b>${esc(d.inv.pw)}</b></dd><dt>Valid until</dt><dd>${fmt(d.inv.exp)}</dd></dl>${mailOn() ? `<p class="mut sm">These details are also emailed to ${esc(d.email)}.</p>` : mailOff}`);
 
-const approval = (en, k) => dlg(`Record ${k} approval`, get(en).d.name, F('no', 'Approval number', `<input id="no" name="no" autocomplete="off" value="${k}/${new Date().getFullYear()}/${esc(en.slice(-3))}">`) + F('on', 'Approved on', `<input id="on" name="on" type="date" value="${day(0)}">`), k.toLowerCase(), en, 'Save approval');
-const saveApproval = (f, en, v, k, next) => {
-  if (fail(f, { ...(v.no ? {} : { no: 'Enter the approval number' }), ...(!v.on || until(v.on) > 0 ? { on: 'Choose today or an earlier date' } : {}) })) return;
-  const { th, d } = get(en); th[k.toLowerCase()] = { no: v.no, d: v.on }; th.upd = day(0); next(th);
-  [d.name, th.guide].forEach(n => mail(n, `${k} approval recorded for ${th.id}`, `${k} approval has been recorded for ${th.id}. Reference ${v.no}, dated ${fmt(v.on)}.`, th.id)); log(`${k} approval recorded: ${v.no}`, th.id); done(k + ' approval recorded');
-};
 const ACT = {
   close() { $('dlg').close(); },
   mailoff() { mailSetup.save(null); draw(); toast('Emails turned off in this browser'); },
@@ -212,13 +201,7 @@ const ACT = {
     if (th && !reg) { mail(d.name, 'Reminder: complete your registration', 'Your registration on the student thesis portal is not complete. Please sign in, add your passport photo, Aadhaar card photo and guide details, and save the page.', rec); log('Registration reminder sent', rec); return done(`Reminder sent to ${d.name}`); }
     mail(d.name, 'Reminder: submit your thesis protocol', `Your thesis protocol is due by ${fmt(d.subDue)}. Please submit it on the portal, or ask for more time if you need it.`, rec); log('Protocol reminder sent', rec); done(`Reminder sent to ${d.name}`);
   },
-  research(en) { const { d, th } = get(en); th.res = day(0); th.upd = day(0); mail(d.name, `Update on thesis ${th.id}`, 'Your protocol was sent to the Research section. A review committee is assigned next.', th.id); log('Protocol sent to the Research section', th.id); done('Sent to Research'); },
-  sched(en) { const { d } = get(en); dlg('Schedule presentation', d.name, F('date', 'Date', `<input id="date" name="date" type="date" value="${day(7)}">`) + F('time', 'Time', '<input id="time" name="time" type="time" value="10:00">') + F('venue', 'Venue', '<input id="venue" name="venue" value="Seminar room 2, Academic block">'), 'sched', en, 'Schedule'); },
-  out(en) { const { d, th } = get(en); dlg('Presentation outcome', `${d.name} · ${fmt(th.pres.d)}`, F('res', 'Outcome', '<select id="res" name="res"><option value="">Select</option><option>Approved</option><option>Approved with revisions</option><option>Present again</option></select>') + F('fc', 'Final comments', '<textarea id="fc" name="fc"></textarea>', 'Needed unless the protocol is approved without changes.'), 'out', en, 'Save outcome'); },
-  fin(en) { const { d, th, nv } = get(en); dlg('Check final protocol', `${d.name} · version ${nv}`, `<dl><dt>Comments given</dt><dd>${esc(th.pres.fc)}</dd><dt>Student’s changes</dt><dd>${esc(th.resp[nv])}</dd></dl>` + F('dec', 'Decision', '<select id="dec" name="dec"><option value="ok">Accept and send for RRB and IEC approval</option><option value="no">Return to the student</option></select>') + F('msg', 'Message to the student', '<textarea id="msg" name="msg"></textarea>', 'Needed when you return it.'), 'fin', en, 'Save decision'); },
-  rrb(en) { approval(en, 'RRB'); },
-  iec(en) { approval(en, 'IEC'); },
-  assign(en) { const { d, th } = get(en); dlg('Assign committee', `${d.name} · ${th.title}`, F('com', 'Review committee', `<select id="com" name="com"><option value="">Select</option>${Object.entries(S.m.com).map(([c, m]) => `<option value="${esc(c)}">Committee ${esc(c)}: ${esc(m.join(', '))}</option>`).join('')}</select>`), 'assign', en, 'Assign committee'); },
+  research(en) { const { d, th } = get(en); dlg('Assign to Research', `${d.name} · ${th.title}`, F('to', 'Research admin', `<select id="to" name="to">${S.acc.filter(a => a.role === 'research').map(a => `<option value="${esc(a.mail)}">${esc(a.name)} (${esc(a.mail)})</option>`).join('')}</select>`, 'The protocol goes to their inbox. They assign the reviewers.') + F('msg', 'Note (optional)', '<textarea id="msg" name="msg"></textarea>'), 'research', en, 'Assign'); },
   ret(en) { const { d } = get(en); dlg('Return for correction', d.name, F('why', 'What needs to be corrected?', '<textarea id="why" name="why"></textarea>', 'The student sees this and uploads a corrected version.'), 'ret', en, 'Return protocol'); },
   ext(en) { const { d } = get(en); dlg('Extension request', d.name, `<dl><dt>Current deadline</dt><dd>${fmt(d.subDue)}</dd><dt>Date asked for</dt><dd>${fmt(d.ext.to)}</dd><dt>Reason</dt><dd>${esc(d.ext.why)}</dd></dl>${F('dec', 'Decision', '<select id="dec" name="dec"><option value="ok">Approve</option><option value="no">Decline</option></select>')}${F('to', 'New deadline', `<input id="to" name="to" type="date" value="${esc(d.ext.to)}">`, 'Used only when you approve.')}${F('msg', 'Message to the student', '<textarea id="msg" name="msg"></textarea>', 'Needed when you decline.')}`, 'ext', en, 'Save decision'); },
   due(en) { const { d } = get(en); dlg('Change deadline', d.name, F('to', 'Submission deadline', `<input id="to" name="to" type="date" value="${esc(d.subDue)}">`), 'due', en, 'Save deadline'); },
@@ -261,30 +244,13 @@ const FORM = {
     b.disabled = false; b.textContent = 'Save and send a test';
   },
   invite(f, en, v) { const { d } = get(en), m = v.email.toLowerCase(); if (fail(f, !mailOk(m) ? { email: 'Enter a valid email' } : mailTaken(m, en) ? { email: 'This email is already used' } : {})) return; d.email = m; sendInvite(d); save(); draw(); invited1(d); },
-  assign(f, en, v) {
-    if (fail(f, v.com ? {} : { com: 'Choose a committee' })) return; const { th, nv, d } = get(en);
-    Object.assign(th, { committee: v.com, step: 2, ss: 'review', assigned: day(0), upd: day(0) }); th.dec[nv] = {};
-    S.m.com[v.com].forEach(n => mail(n, `New protocol for Committee ${v.com}`, `Protocol ${th.id} is ready for your review. Please declare any conflict of interest before you open it.`, th.id));
-    mail(d.name, `Update on thesis ${th.id}`, `Your protocol is now with review Committee ${v.com}.`, th.id); log('Assigned to Committee ' + v.com, th.id); done(`Assigned to Committee ${v.com}`);
+  research(f, en, v) {
+    const { d, th, nv } = get(en), a = S.acc.find(x => x.role === 'research' && x.mail === v.to); if (fail(f, a ? {} : { to: 'Choose a Research admin' })) return;
+    if (withResearch(th) || th.ss !== 'review') return done('This protocol has already moved on');
+    Object.assign(th, { a2: { to: a.name, mail: a.mail, by: me().name, d: stamp(), note: v.msg }, res: day(0), upd: day(0) });
+    mail(a.name, `New protocol in your inbox: ${th.id}`, `Version ${nv} of the protocol "${th.title}" by ${d.name} is in your inbox. Please assign the reviewers.${v.msg ? '\n\n' + v.msg : ''}`, th.id);
+    mail(d.name, `Update on thesis ${th.id}`, 'Your protocol was sent to the Research section. Reviewers are assigned next.', th.id); log('Protocol assigned to ' + a.name, th.id); done('Assigned to ' + a.name);
   },
-  sched(f, en, v) {
-    if (fail(f, { ...(!v.date || until(v.date) < 0 ? { date: 'Choose today or a later date' } : {}), ...(v.time ? {} : { time: 'Enter the time' }), ...(v.venue ? {} : { venue: 'Enter the venue' }) })) return;
-    const { th, d } = get(en); Object.assign(th, { step: 3, ss: 'review', upd: day(0), pres: { ...(th.pres || {}), d: v.date, time: v.time, venue: v.venue, out: '' } });
-    [d.name, th.guide].forEach(n => mail(n, 'Presentation on ' + fmt(v.date), `The presentation of protocol ${th.id} is on ${fmt(v.date)}, ${v.time} in ${v.venue}.`, th.id)); log('Presentation scheduled for ' + fmt(v.date), th.id); done('Presentation scheduled');
-  },
-  out(f, en, v) {
-    if (fail(f, !v.res ? { res: 'Choose an outcome' } : v.res !== 'Approved' && !v.fc ? { fc: 'Write the comments for the student' } : {})) return;
-    const { th, d } = get(en); Object.assign(th.pres, { out: v.res, fc: v.fc, od: day(0) }); th.upd = day(0);
-    if (v.res === 'Approved') Object.assign(th, { step: 5, ss: 'wait', finSkip: true }); else if (v.res === 'Present again') { th.ss = 'wait'; th.pres.d = ''; } else Object.assign(th, { step: 4, ss: 'open', finDue: day(+S.cfg.fin) });
-    [d.name, th.guide].forEach(n => mail(n, 'Presentation outcome: ' + v.res, `Outcome of the presentation of ${th.id}: ${v.res}.${v.fc ? '\nFinal comments: ' + v.fc : ''}`, th.id)); log('Presentation outcome recorded: ' + v.res, th.id); done('Outcome saved');
-  },
-  fin(f, en, v) {
-    const yes = v.dec === 'ok'; if (fail(f, !yes && !v.msg ? { msg: 'Tell the student what to change' } : {})) return; const { th, d } = get(en); th.upd = day(0);
-    if (yes) Object.assign(th, { step: 5, ss: 'wait' }); else Object.assign(th, { ss: 'revise', finNote: v.msg });
-    mail(d.name, `Update on thesis ${th.id}`, yes ? 'Your final protocol was accepted and sent for RRB and IEC approval.' : 'Your final protocol was returned: ' + v.msg, th.id); log(yes ? 'Final protocol accepted, sent for RRB and IEC approval' : 'Final protocol returned with a comment', th.id); done(yes ? 'Final protocol accepted' : 'Returned to the student');
-  },
-  rrb(f, en, v) { saveApproval(f, en, v, 'RRB', th => { th.step = 6; th.ss = 'wait'; }); },
-  iec(f, en, v) { saveApproval(f, en, v, 'IEC', th => { th.step = 7; th.ss = 'open'; th.reps = Array.from({ length: +S.cfg.reps || 4 }, (_, i) => { const x = loc(v.on); x.setDate(x.getDate() + 180 * (i + 1)); return { n: i + 1, due: iso(x), s: 'draft', t: '', note: '', d: '' }; }); }); },
   ret(f, en, v) { if (fail(f, v.why ? {} : { why: 'Write what needs to be corrected' })) return; const { th, d } = get(en); Object.assign(th, { ss: 'revise', retNote: v.why, upd: day(0) }); mail(d.name, 'Your protocol was returned for correction', `Please correct your protocol and submit it again.\n\n${v.why}`, th.id); log('Protocol returned for correction: ' + v.why, th.id); done('Protocol returned to the student'); },
   ext(f, en, v) {
     const { d, rec } = get(en), yes = v.dec === 'ok';

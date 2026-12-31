@@ -94,3 +94,12 @@ dialog form,dialog .stk{display:grid;gap:16px;justify-items:stretch}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 .steps{list-style:decimal;padding-left:20px;display:grid;gap:10px;padding-bottom:10px}.steps li::marker{color:var(--teal);font-weight:600}
+
+/* Research admin and reviewer dashboards */
+.tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr))}#main:focus{outline:0}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:500;font-size:14.5px}
+.pick{display:grid;gap:12px}.pick legend{margin-bottom:12px}.nw{white-space:nowrap}
+.chkf{width:100%;gap:14px;padding-bottom:22px}.qa{display:grid;gap:10px;padding:14px 0 4px;border-top:1px solid var(--line)}.qa legend{float:left;width:100%;font-size:15px}.qa legend+*{clear:both}
+.yn{display:flex;gap:10px}.yn label{display:flex;align-items:center;justify-content:center;gap:8px;min-width:88px;min-height:44px;padding:4px 14px;border:1px solid var(--field);border-radius:8px;cursor:pointer}.yn input{width:18px;height:18px;margin:0;accent-color:var(--teal)}
+.yn label:hover{border-color:var(--teal)}.yn label:has(:checked){background:var(--soft);border-color:var(--teal);font-weight:600}.yn label:has([value=n]:checked){background:var(--hotbg);border-color:var(--hot)}.yn [value=n]{accent-color:var(--hot)}
+@media(max-width:720px){.tiles.t3{gap:10px}.tiles.t3 .tile{padding:12px}.tiles.t3 .tile i{display:none}}

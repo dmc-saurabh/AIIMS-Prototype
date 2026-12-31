@@ -17,7 +17,7 @@ function address(S, m) {
   const th = (S.th || []).find(t => t.id === m.rec), d = (S.dean || []).find(x => x.en === (th ? th.en : m.rec) && x.name === m.to) || null;
   const of = x => x && ((S.acc || []).find(a => a.en === x.en) || {}).mail || x && x.email;
   const same = (S.dean || []).filter(x => x.name === m.to);
-  return of(d) || ((S.staff || []).find(s => s.name === m.to) || {}).email || (th && th.regn && th.regn.guide === m.to ? th.regn.guideMail : '') || (same.length === 1 ? of(same[0]) : '') || '';
+  return of(d) || ((S.staff || []).find(s => s.name === m.to) || {}).email || ((S.acc || []).find(a => !a.en && a.name === m.to) || {}).mail || (th && th.regn && th.regn.guide === m.to ? th.regn.guideMail : '') || (same.length === 1 ? of(same[0]) : '') || '';
 }
 const added = (now, old, id) => { const had = new Set((old || []).map(id)), late = Date.now() - 6e4; return (now || []).filter(x => new Date(x.d) > late && !had.has(id(x))); };
 /* A mail problem must never stop the save that follows */
@@ -29,7 +29,7 @@ function send(key, S) {
   if (!mails.length) added(S.audit, old.audit, a => [a.d, a.who, a.act].join('|')).filter(a => !QUIET.test(a.act)).forEach(a => mails.push({ name: '', to: '', subj: 'Portal activity: ' + a.act, body: `${a.act}\n\nBy: ${a.who}${a.role ? ` (${a.role})` : ''}\nRecord: ${a.rec || '—'}\nTime: ${new Date(a.d).toLocaleString('en-IN')}` }));
   if (!mails.length) return;
   const c = conf();
-  if (!HERE && !c) { if (/\/student-admin\//.test(location.pathname)) say('Email not sent: emails are off in this browser. Turn them on in Email setup.', true); else if (location.protocol === 'file:' && !told) { told = true; say('Email not sent. Turn emails on in Student admin, Email setup.', true); } return; }
+  if (!HERE && !c) { if (/\/(student-admin|research-admin|reviewer)\//.test(location.pathname)) say('Email not sent: emails are off in this browser. Turn them on in Student admin, Email setup.', true); else if (location.protocol === 'file:' && !told) { told = true; say('Email not sent. Turn emails on in Student admin, Email setup.', true); } return; }
   post(mails, c).then(() => say(`${mails.length} email${mails.length === 1 ? '' : 's'} sent`), e => say('Email not sent: ' + e.message, true));
 }
 /* With a saved Google Apps Script address (server/google-apps-script.gs) emails go there; otherwise to the local server */
