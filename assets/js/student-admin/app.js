@@ -181,7 +181,7 @@ const fail = (f, e) => {
 };
 const mailTaken = (m, en) => S.dean.some(x => x.email === m && x.en !== en) || S.acc.some(a => a.mail === m && a.en !== en) || (S.staff || []).some(s => s.email === m);
 function sendInvite(d) {
-  const pw = 'Welcome@' + (1000 + Math.floor(Math.random() * 9000)), exp = day(14), again = !!d.inv;
+  const pw = 'student123', exp = day(14), again = !!d.inv;
   d.inv = { st: 'sent', pw, d: stamp(), exp, by: me().name, n: ((d.inv && d.inv.n) || 0) + 1 };
   mail(d.name, 'Activate your student thesis portal account', `You have been enrolled for ${d.course} (${d.en}).\n\nSign in to the student thesis portal: ${new URL(LOGIN, location.href).href}\nEmail: ${d.email}\nTemporary password: ${pw}\n\nAfter you sign in, complete your registration. Keep a passport photo, a photo of your Aadhaar card, and your guide's name and email ready.\n\nThe invitation is valid until ${fmt(exp)}. Submit your thesis protocol by ${fmt(d.subDue)}.`, d.en);
   log(`Invitation ${again ? 'resent' : 'sent'} to ${d.name}`, d.en);

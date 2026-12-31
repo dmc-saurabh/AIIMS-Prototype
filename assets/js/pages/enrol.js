@@ -4,7 +4,7 @@
   const { esc, fmt, fmtT, day } = A;
   const studentUrl = () => new URL('../student/', location.href).href;
   const accOf = d => A.S.acc.find(a => a.en === d.en);
-  const tempPw = () => 'Welcome@' + String(1000 + Math.floor(Math.random() * 9000));
+  const tempPw = () => 'student123'; // common testing password for every student
 
   /* Status of one enrolled student */
   A.invStatus = d => {

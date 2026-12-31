@@ -105,7 +105,7 @@
       chk: ['Title names the population, exposure and outcome', 'Objectives are clear and measurable', 'Sample size is justified with a reference', 'Methods match the objectives', 'Consent and confidentiality are addressed', 'Timeline and budget are realistic'],
       tpl: TPL.map(t => ({ ...t }))
     };
-    const o = { v: 2, u: null, m, cfg: { rev: '4, 6, 7', idle: 15, fin: 15, hard: 15, reps: 4 }, acc: [{ mail: 'student@hospital.example', pw: 'thesis123', role: 'student', name: 'Dr. Ananya Rao', en: 'PG2025-0142', phone: '555 0142' }], dean: [], th: [], audit: [], mail: [], sent: [], f: {} };
+    const o = { v: 2, u: null, m, cfg: { rev: '4, 6, 7', idle: 15, fin: 15, hard: 15, reps: 4 }, acc: [{ mail: 'student@hospital.example', pw: 'student123', role: 'student', name: 'Dr. Ananya Rao', en: 'PG2025-0142', phone: '555 0142' }], dean: [], th: [], audit: [], mail: [], sent: [], f: {} };
     ROWS.forEach(r => o.th.push(mkTh(o, r)));
     o.dean.push({ en: 'PG2026-0201', name: 'Dr. Rahul Verma', dept: 'General Surgery', course: 'MS General Surgery', batch: '2026 to 2029' }, { en: 'PG2026-0207', name: 'Dr. Sneha Patil', dept: 'Paediatrics', course: 'MD Paediatrics', batch: '2026 to 2029' });
     const a = o.th[0], [F, Su, Ma] = m.com.B, Au = (d, who, role, act) => o.audit.push({ d, who, role, act, rec: a.id });
@@ -163,7 +163,7 @@
     if (!S.enrv) {
       S.roles.forEach(r => { const add = { sysadmin: ['view', 'create', 'edit', 'export'], 'research-cell': ['view', 'create', 'edit', 'export'], 'rrb-admin': ['view'], dean: ['view', 'export'], hod: ['view'] }[r.id]; if (add) r.perms = [...new Set([...r.perms, ...add.map(a => 'enrol.' + a)])]; });
       const D = n => S.m.depts.find(d => d.n === n);
-      [['PG2026-0221', 'Dr. Ishita Rawat', 'General Medicine', 'ishita.rawat@student.example', '98370 10221', 'Welcome@4821', -2], ['PG2026-0222', 'Dr. Kabir Malhotra', 'General Surgery', 'kabir.malhotra@student.example', '98370 10222', 'Welcome@7310', -20]].forEach(([en, name, dept, email, phone, pw, ago]) => {
+      [['PG2026-0221', 'Dr. Ishita Rawat', 'General Medicine', 'ishita.rawat@student.example', '98370 10221', 'student123', -2], ['PG2026-0222', 'Dr. Kabir Malhotra', 'General Surgery', 'kabir.malhotra@student.example', '98370 10222', 'student123', -20]].forEach(([en, name, dept, email, phone, pw, ago]) => {
         if (S.dean.some(d => d.en === en) || !D(dept)) return;
         S.dean.push({ en, name, dept, course: D(dept).course, batch: '2026 to 2029', email, phone, inv: { st: 'sent', pw, d: A.ts(ago, 11), exp: A.day(ago + 14), by: 'Ms. Kavya Sharma', n: 1 } });
         A.mkMail(S, 'invite', name, { id: en, name }, { course: D(dept).course, en, email, pw, exp: A.fmt(A.day(ago + 14)), link: 'student portal' }, A.ts(ago, 11));
