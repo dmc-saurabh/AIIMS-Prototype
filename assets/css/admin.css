@@ -287,7 +287,7 @@ hr.sep{border:0;border-top:1px solid var(--line-2);margin:4px 0}
 #auth .say,#auth .auth-form{grid-area:1/1}
 #auth .say{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(24px,3vw,48px)}
 #auth .say>div{max-width:calc(50vw - 210px - clamp(24px,3vw,48px) - 24px)}
-#auth .dm{box-sizing:border-box;width:clamp(200px,17vw,240px);height:auto;background:#fff;border-radius:10px;padding:12px 14px}
+#auth .dm{box-sizing:border-box;width:clamp(200px,17vw,240px);height:auto}
 #auth .say h2{font:600 clamp(32px,3.5vw,54px)/1.1 Figtree,Hind,system-ui,sans-serif;letter-spacing:-.025em;max-width:14em;text-wrap:balance;color:#fff}
 #auth .say p{margin-top:12px;font-size:clamp(16px,1.35vw,19px);line-height:1.5;max-width:30em;text-wrap:balance}
 #auth .auth-form{--ink:#fff;--ink-2:#e6f2f1;--mut:#d3e6e5;--line:rgb(255 255 255/.45);--line-2:rgb(255 255 255/.2);--bad:#ffb9ad;color-scheme:dark;position:relative;align-self:center;justify-self:center;width:min(420px,100% - 40px);margin:20px 0;padding:24px;display:grid;gap:14px;background:rgb(0 32 36/.2);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);border:1px solid rgb(255 255 255/.28);border-radius:20px;color:#fff;font-size:15px}

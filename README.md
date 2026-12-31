@@ -82,16 +82,17 @@ The portals send real emails when they run through the small local server:
 
 ## Module 2: Faculty Research (R-MID)
 
-- Project register with the permanent ID `AIIMS-R/RES/YYYY/####`, filters by department, stage, RAG, type, agency, category and date, Excel and PDF export.
-- Guided submission: project details, the five digital forms (Research Project Submission Form, Investigator Agreement, Undertaking by Faculty, Undertaking for PI, MS Permission Performa) with required-field checks and PDF export, versioned documents with a PDF viewer.
+- Every project shows three separate statuses: **workflow status** (Initiated, Under Review, Presentation, Approved, Ongoing, Completed), **research stage** (12 stages from Idea to Closed) and **RAG status**.
+- Project register with the permanent ID `AIIMS-R/RES/YYYY/####`, filters by department, status, stage, RAG, type, agency, category and date, Excel and PDF export.
+- Guided submission in five steps: details, team, five digital forms, documents, review and submit. Drafts are saved at each step. Co-investigators sign with their own account; the PI can name one as delegate for updates, otherwise co-investigators are read-only.
 - Faculty Review Committee: member assignment (project team excluded), conflict of interest first, version-linked checklist and comments, decisions (approve, revise, presentation), presentation scheduling and outcome, revised versions with the PI's response.
-- Twelve-stage lifecycle with entry and exit dates, the person responsible, decisions, delay reasons and "not applicable" stages. Stage names, planned days and optional stages are set in R-MID master data.
-- Monitoring: system RAG status with its basis (milestones, ethics expiry, quarterly updates, UC/SE, recruitment lag, inactivity, open interventions) next to the PI-reported status; thresholds are configurable. Amber and Red interventions with owner, reason, corrective action, due date, escalation and closure note.
+- Research stages move when an approval is recorded, when the Research Cell validates a quarterly update, or by a Research Cell move with a reason. After approval, ethics, sanction and registration can be recorded in any order.
+- Monitoring: the Research Cell sets RAG (Green, Amber, Red) when it validates an update; completed projects are Grey. Separately, the portal flags a project **At risk** for an overdue milestone or no update for 60 days. Limits, and the HOD step, are set under Monitoring rules. Interventions carry owner, reason, corrective action, due date, escalation and closure note.
 - Action-required queue with project ID, PI, department, issue, priority, responsible person, due date, current action and status.
 - Milestones with delay days, reasons, corrective actions, history and verification. Quarterly updates: PI submits, HOD verifies, Research Cell validates or returns.
 - Ethics approvals, renewals and amendments (IEC and IAEC), CTRI or PROSPERO registration, recruitment and data-collection progress.
 - Funding: sanction with budget heads and instalments, releases, expenditure and commitments by head, unspent and yet-to-be-released amounts, utilisation, UC/SE submission and acceptance.
-- Publications (journal, status, DOI, indexing) and IPR (patents, designs, innovation) with verification. Research support desk.
+- Publications (journal, status, DOI, indexing) and IPR (patents, designs, innovation) with verification. Research support desk (Open, In progress, Closed): the Research Cell assigns each request to support staff.
 - Closure: PI request, HOD verification, Research Cell closure and a completion certificate with a QR code checked on `verify/`.
 - Research dashboard that adapts to the role and scope (Director/Dean, Research Cell, HOD, PI, committee), research reports and the quarterly institutional report (PDF).
 - R-MID data migration: upload, column mapping, validation, trial run (nothing saved), final migration, reconciliation report and sign-off.
@@ -118,6 +119,9 @@ assets/js/pages/*.js        one file per area of the console (Module 1 and share
 assets/js/research/app.js   Research admin and reviewer dashboards
 assets/js/m2/data2.js       Module 2 master data, forms, roles and sample projects
 assets/js/m2/engine2.js     lifecycle, RAG rules, action queue, funding, transitions, reminders
-assets/js/m2/pages-*.js     Module 2 pages (projects, working lists, dashboard, reports, migration)
+assets/js/m2/pages-*.js     Module 2 pages (projects, working lists, reports, migration)
+assets/js/m2/dash2.js       Module 2 role dashboards
+assets/js/m2/shell2.js      Module 2 menu, user menu and collapsible sidebar (Module 2 only)
+assets/css/m2.css           Module 2 look, applied only while Module 2 is open
 verify/index.html           public certificate verification
 ```
