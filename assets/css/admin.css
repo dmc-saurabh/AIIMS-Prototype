@@ -280,14 +280,14 @@ hr.sep{border:0;border-top:1px solid var(--line-2);margin:4px 0}
 .tabs.wrap{flex-wrap:wrap;row-gap:0}.tabs.wrap a{padding-left:11px;padding-right:11px}
 
 /* ---------- Student portal look ---------- */
-/* Sign in: same video background and glass form as the student portal */
+/* Sign in: same photo background and glass form as the student portal */
 #auth{font-family:Figtree,Hind,system-ui,sans-serif;font-size:16px;line-height:1.5;display:grid;grid-template-columns:minmax(0,1fr);min-height:100%;color:#fff}
-#auth .art{position:fixed;inset:0;background:#00282c}#auth .art>video{width:100%;height:100%;object-fit:cover;display:block}
+#auth .art{position:fixed;inset:0;background:#00282c}#auth .art>img{width:100%;height:100%;object-fit:cover;display:block}
 #auth .art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgb(0 24 27/.62),rgb(0 24 27/.5) 45%,rgb(0 24 27/.86))}
 #auth .say,#auth .auth-form{grid-area:1/1}
 #auth .say{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(24px,3vw,48px)}
 #auth .say>div{max-width:calc(50vw - 210px - clamp(24px,3vw,48px) - 24px)}
-#auth .dm{width:clamp(200px,17vw,240px);height:auto;margin-left:-5px}
+#auth .dm{box-sizing:border-box;width:clamp(200px,17vw,240px);height:auto;background:#fff;border-radius:10px;padding:12px 14px}
 #auth .say h2{font:600 clamp(32px,3.5vw,54px)/1.1 Figtree,Hind,system-ui,sans-serif;letter-spacing:-.025em;max-width:14em;text-wrap:balance;color:#fff}
 #auth .say p{margin-top:12px;font-size:clamp(16px,1.35vw,19px);line-height:1.5;max-width:30em;text-wrap:balance}
 #auth .auth-form{--ink:#fff;--ink-2:#e6f2f1;--mut:#d3e6e5;--line:rgb(255 255 255/.45);--line-2:rgb(255 255 255/.2);--bad:#ffb9ad;color-scheme:dark;position:relative;align-self:center;justify-self:center;width:min(420px,100% - 40px);margin:20px 0;padding:24px;display:grid;gap:14px;background:rgb(0 32 36/.2);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);border:1px solid rgb(255 255 255/.28);border-radius:20px;color:#fff;font-size:15px}
@@ -324,7 +324,7 @@ hr.sep{border:0;border-top:1px solid var(--line-2);margin:4px 0}
 /* Sidebar: soft teal panel with a teal pill for the current page */
 #side{background:var(--soft);color:var(--ink);scrollbar-color:var(--line) transparent}
 .side-brand{padding:18px 18px 14px;border-bottom:0}
-.side-brand .dm{width:135px;height:auto;margin-left:-3px;filter:brightness(0);flex:none;border-radius:0;background:none;padding:0}
+.side-brand .dm{width:150px;height:auto;flex:none;border-radius:0;background:none;padding:0}
 .side-brand span{display:block;font-size:13px;color:var(--mut);margin-top:4px}
 .side-mod{background:var(--bg);border:1px solid var(--line);color:var(--mut)}.side-mod b{color:var(--ink)}
 .mod-sw{background:var(--bg);border:1px solid var(--line)}

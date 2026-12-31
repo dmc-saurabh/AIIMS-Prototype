@@ -155,7 +155,7 @@ function menuState() {
 }
 function draw() {
   const L = all();
-  $('side').innerHTML = '<img src="../assets/img/dynamic-mavens-white.png" alt="Dynamic Mavens Consultancy" width="1250" height="450">' + NAV.map(n => typeof n === 'string' ? `<h2>${n}</h2>` : `<a href="${n[2]}"${n[0] === PAGE ? ' aria-current="page"' : PAGE === 'student' && n[0] === 'all' ? ' aria-current="true"' : ''}>${svg(IC[n[0]])}<span>${n[1]}</span>${LISTS[n[0]] ? (c => `<b${c && (n[0] === 'ret' || n[0] === 'ext') ? ' class="act"' : ''}>${c}</b>`)(L.filter(LISTS[n[0]][2]).length) : ''}</a>`).join('');
+  $('side').innerHTML = '<img src="../assets/img/sysfuture-logo.png" alt="Sysfuture Tech" width="1000" height="227">' + NAV.map(n => typeof n === 'string' ? `<h2>${n}</h2>` : `<a href="${n[2]}"${n[0] === PAGE ? ' aria-current="page"' : PAGE === 'student' && n[0] === 'all' ? ' aria-current="true"' : ''}>${svg(IC[n[0]])}<span>${n[1]}</span>${LISTS[n[0]] ? (c => `<b${c && (n[0] === 'ret' || n[0] === 'ext') ? ' class="act"' : ''}>${c}</b>`)(L.filter(LISTS[n[0]][2]).length) : ''}</a>`).join('');
   menuState();
   const w = L.filter(waiting).length;
   $('bell').innerHTML = svg('M5 17h14l-2-3V10a5 5 0 0 0-10 0v4zM10 20h4', 22) + (w ? `<b>${w}</b>` : ''); $('bell').setAttribute('aria-label', `${pl(w, 'student')} waiting for your decision`);

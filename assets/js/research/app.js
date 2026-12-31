@@ -167,7 +167,7 @@ function menuState() {
 const route = () => { const h = decodeURIComponent(location.hash.slice(1)); return h.startsWith('p/') ? ['p', h.slice(2)] : [LISTS[h] ? h : 'home']; };
 function drawSide() {
   const L = ours(), [k] = route(), act = RS ? 'inbox' : 'pending';
-  $('side').innerHTML = '<img src="../assets/img/dynamic-mavens-white.png" alt="Dynamic Mavens Consultancy" width="1250" height="450">' + [['home', 'Overview'], ...Object.entries(LISTS).map(([i, v]) => [i, v[0]])].map(([i, t]) => { const c = L.filter(x => LISTS[i] && inList(i, x)).length; return `<a href="#${i}"${i === k ? ' aria-current="page"' : ''}>${svg(IC[i])}<span>${t}</span>${LISTS[i] ? `<b${c && i === act ? ' class="act"' : ''}>${c}</b>` : ''}</a>`; }).join('');
+  $('side').innerHTML = '<img src="../assets/img/sysfuture-logo.png" alt="Sysfuture Tech" width="1000" height="227">' + [['home', 'Overview'], ...Object.entries(LISTS).map(([i, v]) => [i, v[0]])].map(([i, t]) => { const c = L.filter(x => LISTS[i] && inList(i, x)).length; return `<a href="#${i}"${i === k ? ' aria-current="page"' : ''}>${svg(IC[i])}<span>${t}</span>${LISTS[i] ? `<b${c && i === act ? ' class="act"' : ''}>${c}</b>` : ''}</a>`; }).join('');
   menuState(); $('av').innerHTML = ini(me().name); $('who').innerHTML = `<b>${esc(me().name)}</b><br><span class="mut">${TITLE}</span>`;
 }
 function draw() {
