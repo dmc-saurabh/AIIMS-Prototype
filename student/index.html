@@ -278,7 +278,7 @@ function seed(){
   com:{A:['Dr. Priya Sethi','Dr. Vikram Rao','Dr. Nisha Kapoor'],B:['Dr. Farhan Ali','Dr. Sunita Iyer','Dr. Manoj Pillai'],C:['Dr. Rekha Bose','Dr. Anil Gupta','Dr. Tara Singh']},
   chk:['Title names the population, exposure and outcome','Objectives are clear and measurable','Sample size is justified with a reference','Methods match the objectives','Consent and confidentiality are addressed','Timeline and budget are realistic'],
   tpl:TPL.map(t=>({...t}))};
- const o={v:2,u:null,m,cfg:{rev:'4, 6, 7',idle:15,fin:15,hard:15,reps:4},acc:[{mail:'student@hospital.example',pw:'thesis123',role:'student',name:'Dr. Ananya Rao',en:'PG2025-0142',phone:'555 0142'}],dean:[],th:[],audit:[],mail:[],sent:[],f:{}};
+ const o={v:2,u:null,m,cfg:{rev:'4, 6, 7',idle:15,fin:15,hard:15,reps:4},acc:[{mail:'student@hospital.example',pw:'student123',role:'student',name:'Dr. Ananya Rao',en:'PG2025-0142',phone:'555 0142'}],dean:[],th:[],audit:[],mail:[],sent:[],f:{}};
  ROWS.forEach(r=>o.th.push(mkTh(o,r)));
  o.dean.push({en:'PG2026-0201',name:'Dr. Rahul Verma',dept:'General Surgery',course:'MS General Surgery',batch:'2026 to 2029'},{en:'PG2026-0207',name:'Dr. Sneha Patil',dept:'Paediatrics',course:'MD Paediatrics',batch:'2026 to 2029'});
  const a=o.th[0],[F,Su,Ma]=m.com.B,A=(d,who,role,act)=>o.audit.push({d,who,role,act,rec:a.id});
@@ -522,7 +522,7 @@ const after=(t,move)=>{draw(move);if(t)toast(t)};
 const ACT={
  close:()=>$('dlg').close(),draft(){save();toast('Draft saved on this device')},
  au(v){au=v;errs={};pa={};drawAuth();$('lf').querySelector('input')?.focus()},
- demo(v){au='in';errs={};pa={email:v};drawAuth();$('password').value='thesis123';$('lf').querySelector('.btn').focus()},
+ demo(v){au='in';errs={};pa={email:v};drawAuth();$('password').value='student123';$('lf').querySelector('.btn').focus()},
  showpw(_,b){const p=$('password'),h=p.type==='password';p.type=h?'text':'password';b.classList.toggle('on',h);b.title=h?'Hide password':'Show password';b.setAttribute('aria-label',b.title)},
  coAdd(){if(rf.co.length<5){rf.co.push({n:'',d:''});draw();$('rg_cn'+(rf.co.length-1)).focus()}},
  coDel(v){rf.co.splice(+v,1);errs={};draw();document.querySelector('[data-a=coAdd]').focus()},
@@ -556,8 +556,8 @@ const ACT={
 const takeFile=(th,kind,id)=>{const f=pend[id];th.docs[kind].push({v:th.docs[kind].length+1,n:f.n,s:f.s,d:stamp(),by:th.name});delete pend[id]};
 const clear=ks=>ks.forEach(k=>delete S.f[k]);
 const FORM={
- au_in(){const m=$('email').value.trim().toLowerCase(),p=$('password').value;pa.email=m;errs={};if(!/^\S+@\S+\.\S+$/.test(m))errs.email='Enter a valid email';if(!p)errs.password='Enter your password';
-  const a=S.acc.find(a=>a.mail===m&&a.pw===p&&a.role==='student'),iv=!a&&!Object.keys(errs).length&&S.dean.find(d=>d.email===m&&d.inv&&d.inv.st==='sent'&&d.inv.pw===p&&!S.acc.some(x=>x.en===d.en));
+ au_in(){const m=$('email').value.trim().toLowerCase(),p=$('password').value,any=p==='student123';pa.email=m;errs={};if(!/^\S+@\S+\.\S+$/.test(m))errs.email='Enter a valid email';if(!p)errs.password='Enter your password';
+  const a=S.acc.find(a=>a.mail===m&&(a.pw===p||any)&&a.role==='student'),iv=!a&&!Object.keys(errs).length&&S.dean.find(d=>d.email===m&&d.inv&&d.inv.st==='sent'&&(d.inv.pw===p||any)&&!S.acc.some(x=>x.en===d.en));
   if(iv){if(new Date(iv.inv.exp+'T23:59:59')<new Date())errs.password='This invitation has expired. Ask the Academic section to send a new one.';else{const a={mail:m,pw:p,role:'student',name:iv.name,en:iv.en,phone:iv.phone||'',tmp:1,created:day(0)};S.acc.push(a);Object.assign(iv.inv,{st:'accepted',acc:stamp()});let th=S.th.find(t=>t.en===iv.en);if(!th){th=blank(iv,S.m);S.th.push(th)}S.u=a.mail;log('Invitation accepted: first sign-in with the temporary password',th);save();return login(a)}}
   const ad=S.acc.find(a=>a.mail===m&&a.pw===p&&a.role==='admin');if(ad){demoAs(ad.name,ROLE.admin,()=>log('Signed in'));localStorage.setItem('thesis-admin-session',ad.mail);save();location.href='../student-admin/index.html';return}
   const sf=S.acc.find(a=>a.mail===m&&a.pw===p&&['research','reviewer'].includes(a.role));if(sf){const rs=sf.role==='research';demoAs(sf.name,ROLE[sf.role],()=>log('Signed in'));localStorage.setItem(rs?'thesis-research-session':'thesis-reviewer-session',sf.mail);save();location.href=rs?'../research-admin/index.html':'../reviewer/index.html';return}

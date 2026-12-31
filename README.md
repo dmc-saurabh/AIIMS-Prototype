@@ -38,7 +38,7 @@ Staff: password `admin123`, one-time code `246810`.
 
 Every committee member and guide also has a login, for example `priya.sethi@aiims.example`.
 
-Student: `student@hospital.example` / `thesis123`. Student admin, same sign-in page: `admin@hospital.example` / `admin123`. Password reset code `112233`.
+Student: `student@hospital.example` / `student123`. Every student, including newly invited ones, can sign in with the common testing password `student123`. Student admin, same sign-in page: `admin@hospital.example` / `admin123`. Password reset code `112233`.
 
 Also on the student sign-in page: Research admin `researcher@hospital.example` / `admin123`, and one reviewer account per committee member, password `review123`: `priya.sethi`, `vikram.rao`, `nisha.kapoor`, `farhan.ali`, `sunita.iyer`, `manoj.pillai`, `rekha.bose`, `anil.gupta`, `tara.singh`, all `@hospital.example`.
 
