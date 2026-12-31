@@ -112,7 +112,7 @@ window.A = window.A || {};
     const T = A.S.th.filter(t => !t.deleted);
     if (r.scope === 'department') return T.filter(t => t.dept === u.dept);
     if (r.scope === 'guide') return T.filter(t => t.guide === u.name || t.coguide === u.name);
-    if (r.scope === 'committee') { const cs = A.myComs(u.name); return T.filter(t => cs.includes(t.committee)); }
+    if (r.scope === 'committee') { const cs = A.myComs(u.name); return T.filter(t => t.rv ? t.rv.n.includes(u.name) : cs.includes(t.committee)); }
     return T;
   };
   A.seesNames = () => A.can('committee.administer');

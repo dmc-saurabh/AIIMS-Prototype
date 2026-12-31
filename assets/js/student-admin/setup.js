@@ -1,5 +1,5 @@
-/* Shared by the student portal and the student admin pages: adds the admin
-   account and the protocol submission deadlines to the common sample data. */
+/* Shared by the student portal, the student admin pages, the Research admin and the reviewer pages:
+   adds their accounts and the protocol submission deadlines to the common sample data. */
 window.studentAdminSetup = S => {
   const p2 = n => String(n).padStart(2, '0'), iso = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
   const plus = (s, n) => { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return iso(new Date(y, m - 1, d + n)); };
@@ -11,6 +11,9 @@ window.studentAdminSetup = S => {
     S.sadm = { due: iso(new Date(y, 1, 1)) };
   }
   if (!S.acc.some(a => a.role === 'admin')) S.acc.push({ mail: 'admin@hospital.example', pw: 'admin123', role: 'admin', name: 'Dean Academics' });
+  if (!S.acc.some(a => a.role === 'research')) S.acc.push({ mail: 'researcher@hospital.example', pw: 'admin123', role: 'research', name: 'Research Section' });
+  // Every committee member can sign in as a reviewer
+  Object.values(S.m.com).flat().forEach(n => { if (!S.acc.some(a => a.role === 'reviewer' && a.name === n)) S.acc.push({ mail: n.replace(/^(Dr|Prof|Mr|Ms|Mrs)\.?\s+/i, '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '.') + '@hospital.example', pw: 'review123', role: 'reviewer', name: n }); });
   S.dean.forEach(d => {
     if (d.subDue) return;
     const th = S.th.find(t => t.en === d.en);
@@ -22,6 +25,13 @@ window.studentAdminSetup = S => {
   }
   return S;
 };
+
+/* The reviewers of a protocol: chosen one by one by the Research admin (th.rv), or a whole committee on older records.
+   reviewersOf leaves out anyone with a conflict of interest. */
+window.panelOf = (th, S) => th.rv ? th.rv.n : S.m.com[th.committee] || [];
+window.reviewersOf = (th, S) => panelOf(th, S).filter(r => !(th.coi[r] && th.coi[r].c));
+/* True once the student admin has passed the protocol on to the Research admin */
+window.withResearch = th => !!th && (!!th.a2 || th.step > 1);
 
 /* True while an invited student has signed in but not yet filled in the registration page */
 window.registrationDue = (d, th) => !!(d && d.inv && d.inv.st === 'accepted' && th && !th.regn && !th.docs.protocol.length);
@@ -40,9 +50,11 @@ window.PROTOCOL_STAGES = ['Submitted', 'To Research', 'Reviewer assigned', 'Unde
 window.protocolStage = th => {
   const v = th ? th.docs.protocol.length : 0, skip = [];
   if (!v) return { at: 0, skip };
-  const asked = Object.values(th.dec).some(d => Object.values(d).includes('revise')), s = th.step, x = th.ss;
+  const s = th.step, x = th.ss, no = d => Object.values(d || {}).includes('revise');
+  // Corrections were asked for: the student is making them now, or a later version went back to the reviewers
+  const asked = Object.entries(th.dec).some(([n, d]) => no(d) && (th.dec[+n + 1] || s === 2 && x === 'revise'));
   const at = s === 1 ? (x === 'review' && th.res ? 2 : 1)
-    : s === 2 ? (x === 'revise' ? 5 : x === 'wait' ? 7 : asked ? 6 : Object.values(th.coi).some(c => !c.c) || Object.keys(th.dec[v] || {}).length ? 4 : 3)
+    : s === 2 ? (x === 'revise' ? 5 : x === 'wait' ? (no(th.dec[v]) ? 4 : 7) : asked ? 6 : Object.values(th.coi).some(c => !c.c) || th.rv && Object.keys(th.rv.seen || {}).length || Object.keys(th.dec[v] || {}).length ? 4 : 3)
     : s === 3 ? (th.pres && th.pres.d ? 8 : 7) : s === 4 ? (x === 'review' ? 10 : 9) : s < 7 ? 11 : 13;
   if (at > 6 && !asked) skip.push(5, 6);
   if (at > 10 && th.finSkip) skip.push(9, 10);

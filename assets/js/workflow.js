@@ -8,8 +8,10 @@
 
   A.nv = th => th.docs.protocol.length;
   A.COM = c => A.S.m.com[c] || [];
-  A.reviewers = th => A.COM(th.committee).filter(r => !th.coi[r]?.c);
-  A.alias = (th, r) => 'Reviewer ' + (A.COM(th.committee).indexOf(r) + 1);
+  /* Reviewers chosen one by one by the Research admin (th.rv), otherwise the whole committee */
+  A.panel = th => th.rv ? th.rv.n : A.COM(th.committee);
+  A.reviewers = th => A.panel(th).filter(r => !th.coi[r]?.c);
+  A.alias = (th, r) => 'Reviewer ' + (A.panel(th).indexOf(r) + 1);
   A.rname = (th, r) => { const u = A.me(); return u && u.name === r ? r + ' (you)' : A.seesNames() ? r : A.alias(th, r); };
   A.lastVD = th => { const a = th.assigned || '', b = A.dOf(th.docs.protocol.at(-1)?.d || ''); return a > b ? a : b; };
   A.stStat = (th, i) => i < th.step ? 'done' : i > th.step ? 'locked' : th.ss;
@@ -53,14 +55,15 @@
   function evalRev(th) {
     const v = A.nv(th), rs = A.reviewers(th), d = th.dec[v] || {};
     if (!rs.length || !rs.every(r => d[r])) return;
-    if (rs.some(r => d[r] === 'revise')) { th.ss = 'revise'; A.mail('comments', th.name, th, { v }); A.log(`Committee asked for changes on version ${v}`, th); }
+    if (th.rv) { th.ss = 'wait'; A.mail('status', th.a2?.to || 'Academic section', th, { msg: `All reviews of ${th.id} are in. Please schedule the presentation or ask the student for changes.` }); A.log(`All reviews of version ${v} are in`, th); }
+    else if (rs.some(r => d[r] === 'revise')) { th.ss = 'revise'; A.mail('comments', th.name, th, { v }); A.log(`Committee asked for changes on version ${v}`, th); }
     else { th.ss = 'wait'; A.mail('status', 'Academic section', th, { msg: `All reviewers recommend ${th.id} for presentation. Please set a date.` }); A.log('All reviewers recommend presentation', th); }
   }
   const touch = th => { th.upd = day(0); };
 
   A.DO = {
     assign(th, c) {
-      const prev = th.committee; th.committee = c; th.step = 2; th.ss = 'review'; th.assigned = day(0); th.dec[A.nv(th)] = {};
+      const prev = th.committee; delete th.rv; th.committee = c; th.step = 2; th.ss = 'review'; th.assigned = day(0); th.dec[A.nv(th)] = {};
       A.COM(c).forEach(r => A.mail('assigned', r, th)); A.mail('status', th.name, th, { msg: `Your protocol is now with review Committee ${c}.` });
       if (th.guide) A.mail('status', th.guide, th, { msg: `The protocol of ${th.name} (${th.id}) has been assigned to Committee ${c}.` });
       A.log(prev && prev !== c ? `Committee changed from ${prev} to ${c}` : 'Assigned to Committee ' + c, th); touch(th);
@@ -79,7 +82,7 @@
     sched(th, d, time, venue) {
       const re = !!th.pres?.d && !th.pres?.out; th.step = 3; th.ss = 'review'; th.pres = { ...(th.pres || {}), d, time, venue, out: '' };
       [th.name, th.guide].filter(Boolean).forEach(n => A.mail('pres', n, th, { date: fmt(d) + ', ' + time, venue }));
-      A.COM(th.committee).forEach(n => A.mail('pres', n, th, { date: fmt(d) + ', ' + time, venue }));
+      A.panel(th).forEach(n => A.mail('pres', n, th, { date: fmt(d) + ', ' + time, venue }));
       A.log((re ? 'Presentation rescheduled to ' : 'Presentation scheduled for ') + fmt(d) + ', ' + time, th); touch(th);
     },
     out(th, out, fc) {

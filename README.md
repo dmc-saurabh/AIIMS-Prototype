@@ -7,6 +7,8 @@ Module 1, Student Thesis Management, and Module 2, Faculty Research (R-MID). Sta
 | `index.html` | Landing page with links to both apps |
 | `student/` | Student portal (registration, submission, review answers, reports, final thesis, certificate) |
 | `student-admin/` | Student admin (Dean Academics): student lists, protocol deadlines, extension requests, add student and bulk upload. One HTML page per section, opened from the student sign-in page |
+| `research-admin/` | Research admin: inbox, under review, reviewed protocols, post presentation, final protocol, IEC certificate |
+| `reviewer/` | Reviewer: pending review, reviewed protocols, total assigned, Yes/No review checklist |
 | `admin/` | Staff console for both modules (switch between them in the sidebar) |
 | `verify/?c=R4PX-7KQM` | Public certificate verification for project and thesis certificates |
 | `student/#verify/K7Q2-M9XD` | Thesis certificate verification inside the student portal |
@@ -37,6 +39,16 @@ Staff: password `admin123`, one-time code `246810`.
 Every committee member and guide also has a login, for example `priya.sethi@aiims.example`.
 
 Student: `student@hospital.example` / `thesis123`. Student admin, same sign-in page: `admin@hospital.example` / `admin123`. Password reset code `112233`.
+
+Also on the student sign-in page: Research admin `researcher@hospital.example` / `admin123`, and one reviewer account per committee member, password `review123`: `priya.sethi`, `vikram.rao`, `nisha.kapoor`, `farhan.ali`, `sunita.iyer`, `manoj.pillai`, `rekha.bose`, `anil.gupta`, `tara.singh`, all `@hospital.example`.
+
+### Protocol flow
+
+1. Student admin adds the student. The student signs in, completes the registration and submits the protocol.
+2. Student admin assigns the protocol to the Research admin, who finds it in the Inbox and assigns one or more reviewers.
+3. Each reviewer fills in the checklist (Yes or No, a comment for every No, a final remark).
+4. Research admin finds the result under Under review and schedules the presentation, or asks the student for changes.
+5. After the presentation, Research admin records the outcome, checks the final protocol and records the RRB and IEC approvals.
 
 ## Sending real emails
 
@@ -103,6 +115,7 @@ assets/js/data.js           sample data, default roles and users
 assets/js/workflow.js       every workflow transition, action queue, reminders
 assets/js/ui.js             shell, router, sign-in with MFA, modals, tables, search
 assets/js/pages/*.js        one file per area of the console (Module 1 and shared pages)
+assets/js/research/app.js   Research admin and reviewer dashboards
 assets/js/m2/data2.js       Module 2 master data, forms, roles and sample projects
 assets/js/m2/engine2.js     lifecycle, RAG rules, action queue, funding, transitions, reminders
 assets/js/m2/pages-*.js     Module 2 pages (projects, working lists, dashboard, reports, migration)

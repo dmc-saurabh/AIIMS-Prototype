@@ -10,7 +10,7 @@
   A.pages.myreviews = {
     title: 'My reviews', group: 'Overview', perm: 'committee.review', ok: () => A.isReviewer(),
     render() {
-      const me = A.me().name, cs = A.myComs(me), R = V().filter(t => cs.includes(t.committee));
+      const me = A.me().name, cs = A.myComs(me), R = V().filter(t => t.rv ? t.rv.n.includes(me) : cs.includes(t.committee));
       const st = t => { const c = t.coi[me]; if (c?.c) return ['Excluded (conflict)', 'plain']; if (t.step !== 2 || t.ss !== 'review') return ['Review closed', 'ok']; if (!c) return ['Declare conflict of interest', 'warn']; return t.dec[A.nv(t)]?.[me] ? ['Decision given', 'info'] : ['Waiting for you', 'gold']; };
       const todo = R.filter(t => ['Waiting for you', 'Declare conflict of interest'].includes(st(t)[0]));
       return A.ph('Committee ' + (cs.join(', ') || '—'), 'My reviews', 'Protocols assigned to your committee. Declare any conflict of interest, then review the latest version.')
