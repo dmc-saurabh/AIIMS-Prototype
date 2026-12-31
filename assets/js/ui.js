@@ -139,12 +139,13 @@
     };
   };
   function drawSide(route) {
+    $('#lv')?.pause();
     const u = A.me(), r = A.myRole(), m = A.mod(), c = counts(), both = A.hasMod(1) && A.hasMod(2);
     const nav = (m === 2 ? A.NAV2 : A.NAV).map(([g, items]) => { const ok = items.filter(i => A.can(i[3]) && (i[0] !== 'myreviews' || A.isReviewer()) && (i[0] !== 'mystudents' || A.isGuide())); return ok.length ? `<h4>${g}</h4>` + ok.map(([id, l, ic]) => `<a href="#${id}"${route === id ? ' aria-current="page"' : ''}>${A.ic(ic)}<span>${esc(l)}</span>${c[id] ? `<span class="cnt">${c[id]}</span>` : ''}</a>`).join('') : ''; }).join('');
-    $('#side').innerHTML = `<div class="side-brand"><img src="../assets/img/logo.jpg" alt=""><div><b>AIIMS Rishikesh</b><span>Research Cell console</span></div></div>
+    $('#side').innerHTML = `<div class="side-brand"><div><img class="dm" src="../assets/img/dynamic-mavens-white.png" alt="Dynamic Mavens Consultancy" width="1250" height="450"><span>Research Cell console</span></div></div>
       ${both ? `<div class="mod-sw" role="group" aria-label="Module"><button data-act="modSwitch" data-v="1" aria-pressed="${m === 1}"><span>Module 1</span><b>Student Thesis</b></button><button data-act="modSwitch" data-v="2" aria-pressed="${m === 2}"><span>Module 2</span><b>Faculty Research</b></button></div>` : `<div class="side-mod"><span>Module ${m}</span><b>${m === 2 ? 'Faculty Research' : 'Student Thesis'}</b></div>`}
       <nav aria-label="Main">${nav}<h4>Account</h4><a href="#inbox"${route === 'inbox' ? ' aria-current="page"' : ''}>${A.ic('inbox')}<span>My inbox</span></a><a href="#profile"${route === 'profile' ? ' aria-current="page"' : ''}>${A.ic('user')}<span>Profile and security</span></a><a href="../student/" target="_blank" rel="noopener">${A.ic('home')}<span>Open student portal</span></a></nav>
-      <div class="side-user">${A.av(u.name)}<div class="grow"><b>${esc(u.name)}</b><span>${esc(r.name)}</span></div><button class="icon-btn" data-act="signout" aria-label="Sign out" title="Sign out" style="background:transparent;border-color:rgb(255 255 255/.15);color:#c8d2e4">${A.ic('out')}</button></div>`;
+      <div class="side-user">${A.av(u.name)}<div class="grow"><b>${esc(u.name)}</b><span>${esc(r.name)}</span></div><button class="icon-btn" data-act="signout" aria-label="Sign out" title="Sign out">${A.ic('out')}</button></div>`;
   }
   function drawTop(page, args) {
     const u = A.me(), un = A.S.mail.filter(m => m.to === u.name && !m.r).length;
@@ -228,7 +229,6 @@
 
   /* ---------- Sign in with MFA ---------- */
   let AU = { step: 'in', email: '', err: {} };
-  const DEMO = [['researchcell@aiims.example', 'Research Cell admin'], ['rrb@aiims.example', 'RRB admin'], ['dean.research@aiims.example', 'Dean Research'], ['hod.medicine@aiims.example', 'Head of Department'], ['guide@aiims.example', 'Faculty: guide and PI'], ['coi@aiims.example', 'Co-investigator'], ['reviewer@aiims.example', 'Thesis committee reviewer'], ['frc@aiims.example', 'Faculty Review Committee'], ['iec@aiims.example', 'IEC coordinator'], ['finance@aiims.example', 'Finance and grants'], ['support@aiims.example', 'Research support desk'], ['sysadmin@aiims.example', 'System admin']];
   A.drawAuth = () => {
     const E = k => AU.err[k] ? `<span class="err">${esc(AU.err[k])}</span>` : '';
     let b = '';
@@ -238,9 +238,7 @@
         ${A.fld('Password', `<input name="pw" type="password" autocomplete="current-password"${AU.err.pw ? ' aria-invalid="true"' : ''}>${E('pw')}`)}
         <button class="btn lg">Sign in</button>
         <div class="acts" style="justify-content:space-between"><button type="button" class="link sm" data-act="authStep" data-v="forgot">Forgot password?</button><a class="sm" href="../student/">Student portal</a></div>
-      </form>
-      <div class="demo-box"><div class="sm"><b>Prototype demo accounts.</b> Password <b>admin123</b> for all. One-time code <b>246810</b>.</div><label class="switch w" style="margin-top:10px"><input type="checkbox" data-act="skipOtp" ${A.skipOtp() ? 'checked' : ''}><span><b class="sm">Testing mode: skip one-time codes</b><br><span class="xs mut">Sign-in, password reset and student email codes are not asked, in the staff console and the student portal.</span></span></label><div class="demo-acc">${DEMO.map(([m, l]) => `<button type="button" data-act="demoFill" data-v="${m}" style="grid-column:1/-1"><span>${esc(l)}</span><span class="mut">${esc(m)}</span></button>`).join('')}</div></div>
-      <p class="xs mut">All names and data are sample data. <button type="button" class="link xs" data-act="resetAll">Reset demo data</button></p>`;
+      </form>`;
     if (AU.step === 'mfa') b = `<div><h2>Two-step verification</h2><p class="mut" style="margin-top:4px">Your role requires a one-time code. Enter the 6-digit code from your authenticator app for <b>${esc(AU.email)}</b>.</p></div>
       <form class="stack" data-form="mfa" novalidate><div class="otp">${Array.from({ length: 6 }, (_, i) => `<input class="in" name="o${i}" inputmode="numeric" maxlength="1" autocomplete="${i ? 'off' : 'one-time-code'}" aria-label="Digit ${i + 1}">`).join('')}</div>${E('otp')}
       <label class="ck sm"><input type="checkbox" name="trust"> Trust this browser for 30 days</label>
@@ -250,6 +248,7 @@
     if (AU.step === 'forgot2') b = `<div><h2>Choose a new password</h2><p class="mut" style="margin-top:4px">If an account exists for ${esc(AU.email)}, a code was sent to it.</p></div>
       <form class="stack" data-form="forgot2" novalidate>${A.fld('Reset code', `<input name="code" inputmode="numeric" maxlength="6">${E('code')}`)}${A.fld('New password', `<input name="pw" type="password" autocomplete="new-password">${E('pw')}`, `At least ${A.S.cfg.pwMin} characters`)}${A.skipOtp() ? '<div class="note info sm">Testing mode: no code needed, leave it blank.</div>' : '<div class="note gold sm">Demo code: <b>112233</b></div>'}<button class="btn lg">Change password</button><button type="button" class="link sm" data-act="authStep" data-v="in">Back to sign in</button></form>`;
     $('#authForm').innerHTML = b;
+    const lv = $('#lv'); if (lv) matchMedia('(prefers-reduced-motion:reduce)').matches ? lv.pause() : lv.play().catch(() => {});
     if (AU.step === 'mfa') { const ins = $$('.otp input'); ins.forEach((x, i) => { x.addEventListener('input', () => { x.value = x.value.replace(/\D/g, ''); if (x.value && ins[i + 1]) ins[i + 1].focus(); }); x.addEventListener('keydown', e => { if (e.key === 'Backspace' && !x.value && ins[i - 1]) ins[i - 1].focus(); }); x.addEventListener('paste', e => { const t = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (t.length > 1) { e.preventDefault(); ins.forEach((y, j) => y.value = t[j] || ''); ins[Math.min(5, t.length)].focus(); } }); }); ins[0].focus(); }
     else $('#authForm input')?.focus();
   };
