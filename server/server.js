@@ -20,11 +20,13 @@ const esc = v => v.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&
 const page = h => h ? '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#eef6f5">' + h + '</body></html>' : undefined;
 const who = x => x.name ? `For: ${x.name}${x.to ? ` <${text(x.to, 200)}>` : ''}` : '';
 const note = x => who(x) && `<p style="margin:0;padding:16px 12px 0;text-align:center;font:14px Arial,sans-serif;color:#4a6265">${esc(who(x))}</p>`;
+/* The logo travels inside the email, because email apps often block pictures from the web */
+const LOGO_URL = 'https://dmc-saurabh.github.io/AIIMS-Prototype/assets/img/dynamic-mavens-white.png', LOGO = { filename: 'logo.png', path: path.join(ROOT, 'assets/img/email-logo.png'), cid: 'logo', contentDisposition: 'inline' };
 async function deliver(to, subject, body, html) {
   sentAt = sentAt.filter(t => t > Date.now() - WINDOW);
   if (sentAt.length >= LIMIT) throw new Error(`Limit of ${LIMIT} emails in 10 minutes reached`);
   sentAt.push(Date.now());
-  await smtp.sendMail({ from: { name: 'AIIMS Rishikesh Research Portal', address: EMAIL_USER }, to, subject: subject.replace(/\s+/g, ' '), text: body, html: page(html) });
+  await smtp.sendMail({ from: { name: 'AIIMS Rishikesh Research Portal', address: EMAIL_USER }, to, subject: subject.replace(/\s+/g, ' '), text: body, html: page(html.replaceAll(LOGO_URL, 'cid:logo')), attachments: html.includes(LOGO_URL) ? [LOGO] : [] });
 }
 /* Real addresses get their own mail. Sample addresses cannot receive mail, so theirs go to ADMIN_EMAIL, together in one mail. */
 async function handle(list) {
